@@ -1,4 +1,4 @@
-import { TitleScene } from './scenes/TitleScene.js';
+import { TitleScene, preloadTitleAssets } from './scenes/TitleScene.js';
 import { GameScene } from './scenes/GameScene.js';
 import { ResultScene } from './scenes/ResultScene.js';
 import { PauseScene } from './scenes/PauseScene.js';
@@ -26,9 +26,34 @@ const config = {
 
 let game = null;
 
-export function startGame() {
+export function startGame({ onProgress, beforeTitle, onReady, onError } = {}) {
   if (game) return game;
-  game = new Phaser.Game(config);
+
+  class BootScene extends Phaser.Scene {
+    constructor() {
+      super('BootScene');
+    }
+
+    preload() {
+      onProgress?.(0);
+      this.load.on('progress', (value) => onProgress?.(Math.min(99, Math.floor(value * 100))));
+      preloadTitleAssets(this);
+    }
+
+    async create() {
+      try {
+        if (this.load.totalFailed > 0) throw new Error('Title assets failed to load');
+        onProgress?.(100);
+        await beforeTitle?.();
+        this.scene.start('TitleScene');
+        onReady?.();
+      } catch (error) {
+        onError?.(error);
+      }
+    }
+  }
+
+  game = new Phaser.Game({ ...config, scene: [BootScene, ...config.scene] });
   return game;
 }
 
@@ -66,6 +91,4 @@ window.TangTangGuard = {
   getGame: () => game
 };
 
-// 게임 준비 완료 이벤트 전파
-document.dispatchEvent(new CustomEvent('gameReady', { detail: window.TangTangGuard }));
 

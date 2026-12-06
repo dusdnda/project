@@ -1,5 +1,6 @@
 import { Enemy } from './Enemy.js';
 import { SoundManager } from '../audio/SoundManager.js';
+import { getBossSpawnPosition, showBossWarning } from '../ui/BossWarning.js';
 
 export class EnemyManager {
   constructor(scene, player, stageConfig, onEnemyKilled, onStageClear) {
@@ -17,6 +18,7 @@ export class EnemyManager {
     this.elapsedGameTime = 0;
 
     this.bossSpawned = false;
+    this.bossWarning = null;
     this.bossesAlive = 0;
     this.isStageCleared = false;
   }
@@ -71,54 +73,15 @@ export class EnemyManager {
     this.bossSpawned = true;
     const { width, height } = this.scene.scale;
 
-    // 사운드: 보스 출현 경보
-    SoundManager.playBossAlert(this.scene);
-
-    // 경고 텍스트 연출
     const bossList = this.stageConfig.bosses || [];
-    const warningText = bossList.length > 1
-      ? `⚠️ ${this.stageConfig.name} 보스 ${bossList.length}체 습격! ⚠️`
-      : `⚠️ ${bossList[0]?.name || '보스 몬스터'} 등장! ⚠️`;
-
-    const warning = this.scene.add.text(width / 2, 210, warningText, {
-      fontFamily: 'sans-serif',
-      fontSize: '22px',
-      color: '#ef4444',
-      fontStyle: 'bold',
-      align: 'center'
-    }).setOrigin(0.5).setDepth(90);
-
-    this.scene.tweens.add({
-      targets: warning,
-      alpha: 0,
-      yoyo: true,
-      repeat: 3,
-      duration: 250,
-      onComplete: () => warning.destroy()
-    });
-
+    this.bossWarning?.destroy();
+    this.bossWarning = null;
     this.bossesAlive = bossList.length;
 
     // 보스 개체들 스폰
     bossList.forEach((bossData) => {
-      let bx = width / 2;
-      let by = -50;
-
-      if (bossData.spawnPos === 'bottom') {
-        bx = width / 2;
-        by = height + 50;
-      } else if (bossData.spawnPos === 'left') {
-        bx = -50;
-        by = height / 2;
-      } else if (bossData.spawnPos === 'right') {
-        bx = width + 50;
-        by = height / 2;
-      } else {
-        bx = width / 2 + (bossData.offsetX || 0);
-        by = -50;
-      }
-
-      const boss = new Enemy(this.scene, bx, by, {
+      const { x, y } = getBossSpawnPosition(bossData, width, height);
+      const boss = new Enemy(this.scene, x, y, {
         isBoss: true,
         name: bossData.name,
         hp: bossData.hp,
@@ -135,7 +98,17 @@ export class EnemyManager {
     });
   }
 
+  canTarget(enemySprite) {
+    if (!enemySprite?.active) return false;
+    const { width, height } = this.scene.scale;
+    const halfWidth = enemySprite.displayWidth / 2;
+    const halfHeight = enemySprite.displayHeight / 2;
+    return enemySprite.x - halfWidth >= 0 && enemySprite.x + halfWidth <= width
+      && enemySprite.y - halfHeight >= 0 && enemySprite.y + halfHeight <= height;
+  }
+
   damageEnemy(enemySprite, amount) {
+    if (!this.canTarget(enemySprite)) return false;
     const enemy = enemySprite.enemyInstance;
     if (!enemy) return false;
 
@@ -207,8 +180,13 @@ export class EnemyManager {
     this.elapsedGameTime = totalElapsedTime || 0;
 
     // 보스 출현 시점 체크
-    if (this.elapsedGameTime >= this.stageConfig.bossTime && !this.bossSpawned) {
-      this.spawnBosses();
+    if (!this.bossSpawned) {
+      if (this.elapsedGameTime >= this.stageConfig.bossTime) {
+        this.spawnBosses();
+      } else if (!this.bossWarning && this.elapsedGameTime >= this.stageConfig.bossTime - 2) {
+        this.bossWarning = showBossWarning(this.scene, this.stageConfig.bosses);
+        SoundManager.playBossAlert(this.scene);
+      }
     }
 
     // 시간에 따른 스폰 간격 조정

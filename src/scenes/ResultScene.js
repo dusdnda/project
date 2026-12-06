@@ -36,7 +36,7 @@ export class ResultScene extends Phaser.Scene {
       }
     }
 
-    this.add.text(width / 2, height * 0.22, titleText, {
+    this.add.text(width / 2, height * 0.16, titleText, {
       fontFamily: 'sans-serif',
       fontSize: this.isFinalStage ? '23px' : '28px',
       color: titleColor,
@@ -44,23 +44,23 @@ export class ResultScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     // 2. 결과 상세 기록 카드 패널
-    this.add.rectangle(width / 2, height * 0.40, 320, 150, 0x1f252e, 0.95)
+    this.add.rectangle(width / 2, height * 0.29, 350, 120, 0x1f252e, 0.95)
       .setStrokeStyle(2, 0x15191f);
 
-    this.add.text(width / 2, height * 0.33, `📍 전장: ${this.stage}구역 - ${this.stageName}`, {
+    this.add.text(width / 2, height * 0.24, `📍 전장: ${this.stage}구역 - ${this.stageName}`, {
       fontFamily: 'sans-serif',
       fontSize: '15px',
       color: '#38bdf8',
       fontStyle: 'bold'
     }).setOrigin(0.5);
 
-    this.add.text(width / 2, height * 0.38, `⏱️ 생존 시간: ${this.survivalTime}`, {
+    this.add.text(width / 2, height * 0.29, `⏱️ 생존 시간: ${this.survivalTime}`, {
       fontFamily: 'sans-serif',
       fontSize: '15px',
       color: '#ffffff'
     }).setOrigin(0.5);
 
-    this.add.text(width / 2, height * 0.43, `⚔️ 처치한 적: ${this.kills} 마리`, {
+    this.add.text(width / 2, height * 0.34, `⚔️ 처치한 적: ${this.kills} 마리`, {
       fontFamily: 'sans-serif',
       fontSize: '15px',
       color: '#cbd5e1'
@@ -70,11 +70,20 @@ export class ResultScene extends Phaser.Scene {
     const weaponsStr = (this.playerState && this.playerState.weaponsSummary)
       ? this.playerState.weaponsSummary
       : '위성 1기';
-    this.add.text(width / 2, height * 0.48, `⭐ 무기: ${weaponsStr} (${levelStr})`, {
+    this.add.rectangle(width / 2, height * 0.45, 350, 102, 0x1f252e, 0.95)
+      .setStrokeStyle(2, 0x15191f);
+    this.add.text(width / 2, height * 0.416, `장착 무기 · 플레이어 ${levelStr}`, {
       fontFamily: 'sans-serif',
-      fontSize: '13px',
+      fontSize: '14px',
+      fontStyle: 'bold',
+      color: '#ffffff'
+    }).setOrigin(0.5);
+    this.add.text(width / 2, height * 0.47, weaponsStr, {
+      fontFamily: 'sans-serif',
+      fontSize: '14px',
       color: '#f59e0b',
-      align: 'center'
+      align: 'center',
+      wordWrap: { width: 310 }
     }).setOrigin(0.5);
 
     // 3. 상황별 버튼 분기

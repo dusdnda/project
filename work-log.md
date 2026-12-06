@@ -57,3 +57,9 @@
 2026-12-06 13:51:24 / 일시 정지 메뉴 로비 복귀·로비 메뉴 개선·공전 칼날·무기 효과음 / src/scenes/PauseScene.js, src/scenes/TitleScene.js, src/ui/AudioSettings.js, src/audio/SoundManager.js, src/entities/OrbitWeapon.js, src/entities/WeaponManager.js, src/entities/EnemyManager.js, assets/audio/weapons/*.wav, spec.md, design.md, CREDITS.md, tasks.md, prompt.txt, work-log.md / 진행 중인 씬을 보존해 동일 전투를 재개하고 실제 공격과 피해에 맞춰 효과음을 연결함
 
 2026-12-06 14:00:50 / 로비 복귀 멈춤 수정 및 경험치 자력 강화 / src/scenes/PauseScene.js, src/entities/GemManager.js, tasks.md, prompt.txt, work-log.md / Phaser가 일시 정지된 씬의 sleep을 거부하므로 같은 프레임에 resume과 sleep을 순서대로 처리하고 자력 범위와 속도를 소폭 높임
+
+2026-12-06 14:32:33 / 출시 전 개선점 및 유사 게임 비교 / prompt.txt, work-log.md / 현재 명세와 구현을 공식 게임 소개 및 원스토어 가이드와 대조해 배포 안정성, 첫 전투, 무기 선택과 보스 가독성의 우선순위를 정리함
+
+2026-12-06 14:43:43 / 출시 전 개선 제안 1~5번 구현 / index.html, src/boot.js, src/main.js, src/scenes/TitleScene.js, src/scenes/GameScene.js, src/scenes/ResultScene.js, src/config/WeaponEvolutions.js, src/entities/OrbitWeapon.js, src/entities/WeaponManager.js, src/entities/Enemy.js, src/entities/EnemyManager.js, src/ui/BossWarning.js, src/ui/LevelUpPopup.js, spec.md, tasks.md, prompt.txt, work-log.md / 실제 로딩 진행과 브라우저 시작을 분리하고 첫 전투·강화·보스 정보와 기존 무기 진화를 구현한 뒤 로컬 브라우저에서 검증함
+
+2026-12-06 14:49:23 / 조합 진화 안내 문장 개선 및 화면에 온전히 들어온 적만 자동 공격 / src/config/WeaponEvolutions.js, src/ui/LevelUpPopup.js, src/entities/EnemyManager.js, src/entities/WeaponManager.js, spec.md, tasks.md, prompt.txt, work-log.md / 조준과 피해가 전장 경계 판정을 공유하도록 바꾸고 로컬 Edge에서 경계와 진화 타격을 검증함

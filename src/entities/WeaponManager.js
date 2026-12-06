@@ -1,6 +1,7 @@
 import { OrbitWeapon } from './OrbitWeapon.js';
 import { SoundManager } from '../audio/SoundManager.js';
 import { showMissileExplosion, showMuzzleFlash } from '../ui/WeaponEffects.js';
+import { ORBIT_EVOLUTION, CROSSBOW_EVOLUTION } from '../config/WeaponEvolutions.js';
 
 export class WeaponManager {
   constructor(scene, player, enemyManager) {
@@ -19,6 +20,8 @@ export class WeaponManager {
     this.missile = { level: 0, timer: 0, interval: 1300, baseDamage: 45 };
 
     this.damageMultiplier = 1.0;
+    this.orbitEvolved = false;
+    this.crossbowEvolved = false;
     this.bladeSoundCooldown = 0;
 
     // 투사체 그룹 생성
@@ -39,7 +42,8 @@ export class WeaponManager {
       this.bullets,
       this.enemyManager.group,
       (bulletSprite, enemySprite) => {
-        if (this.scene.isGameOver || !bulletSprite.active || !enemySprite.active) return;
+        if (this.scene.isGameOver || !bulletSprite.active || !this.enemyManager.canTarget(enemySprite)) return;
+        if (bulletSprite.sourceEnemy === enemySprite) return;
         const damage = Math.round(bulletSprite.damageValue * this.damageMultiplier);
         if (bulletSprite.isMissile) {
           this.explodeMissile(bulletSprite, enemySprite, damage);
@@ -55,12 +59,17 @@ export class WeaponManager {
       this.bolts,
       this.enemyManager.group,
       (boltSprite, enemySprite) => {
-        if (this.scene.isGameOver || !boltSprite.active || !enemySprite.active) return;
+        if (this.scene.isGameOver || !boltSprite.active || !this.enemyManager.canTarget(enemySprite)) return;
         if (boltSprite.hitEnemies && boltSprite.hitEnemies.has(enemySprite)) return;
 
         boltSprite.hitEnemies.add(enemySprite);
         const damage = Math.round(boltSprite.damageValue * this.damageMultiplier);
-        this.enemyManager.damageEnemy(enemySprite, damage);
+        const { x, y } = enemySprite;
+        const hit = this.enemyManager.damageEnemy(enemySprite, damage);
+        if (hit && boltSprite.canSplit && !this.scene.isGameOver) {
+          boltSprite.canSplit = false;
+          this.splitBolt(x, y, boltSprite.rotation, boltSprite.damageValue / 2, enemySprite);
+        }
 
         boltSprite.pierceLeft -= 1;
         if (boltSprite.pierceLeft <= 0) {
@@ -96,7 +105,7 @@ export class WeaponManager {
 
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
-      if (!e.sprite || !e.sprite.active) continue;
+      if (!this.enemyManager.canTarget(e.sprite)) continue;
 
       const dist = Math.hypot(e.x - px, e.y - py);
       if (dist < minDist) {
@@ -183,7 +192,7 @@ export class WeaponManager {
     showMissileExplosion(this.scene, missile.x, missile.y, radius);
     SoundManager.playWeapon(this.scene, 'missile-impact');
     this.enemyManager.enemies.forEach(enemy => {
-      if (!enemy.sprite.active) return;
+      if (!this.enemyManager.canTarget(enemy.sprite)) return;
       if (enemy.sprite === impact || Math.hypot(enemy.x - missile.x, enemy.y - missile.y) <= radius) {
         this.enemyManager.damageEnemy(enemy.sprite, damage);
       }
@@ -211,6 +220,7 @@ export class WeaponManager {
     bolt.damageValue = this.crossbow.baseDamage + (this.crossbow.level - 1) * 12;
     bolt.pierceLeft = 2 + this.crossbow.level; // 관통 횟수
     bolt.hitEnemies = new Set();
+    bolt.canSplit = this.crossbowEvolved;
 
     this.bolts.add(bolt);
     const speed = 580;
@@ -222,22 +232,24 @@ export class WeaponManager {
     });
   }
 
+  splitBolt(x, y, direction, damage, sourceEnemy) {
+    for (const offset of [-0.48, 0.48]) {
+      const angle = direction + offset;
+      const fragment = this.scene.add.ellipse(
+        x + Math.cos(angle) * 12, y + Math.sin(angle) * 12, 15, 4, 0xf59e0b
+      ).setStrokeStyle(1, 0x2c3440);
+      this.launchBullet(fragment, angle, damage, 3, 480, 380).sourceEnemy = sourceEnemy;
+    }
+  }
+
   // 3. 레이저 발사 (화면을 가로지르는 순간 관통 빔)
   fireLaser() {
     const target = this.getNearestEnemy(450);
+    if (!target) return;
     const px = this.player.x;
     const py = this.player.y;
-
-    let targetX = px;
-    let targetY = py - 300; // 기본은 위쪽
-
-    if (target) {
-      targetX = target.x;
-      targetY = target.y;
-    }
-
-    const dx = targetX - px;
-    const dy = targetY - py;
+    const dx = target.x - px;
+    const dy = target.y - py;
     const angle = Math.atan2(dy, dx);
 
     // 빔 끝점 계산 (화면 밖까지 연장)
@@ -318,6 +330,16 @@ export class WeaponManager {
       case 'damage_boost':
         this.damageMultiplier += 0.15;
         break;
+      case ORBIT_EVOLUTION.id:
+        if (ORBIT_EVOLUTION.canEvolve(this.getState())) {
+          this.orbitEvolved = true;
+          this.orbitWeapon.orbitRadius = 92;
+          this.orbitWeapon.addOrb();
+        }
+        break;
+      case CROSSBOW_EVOLUTION.id:
+        if (CROSSBOW_EVOLUTION.canEvolve(this.getState())) this.crossbowEvolved = true;
+        break;
     }
   }
 
@@ -394,6 +416,8 @@ export class WeaponManager {
       laserLevel: this.laser.level,
       shotgunLevel: this.shotgun.level,
       missileLevel: this.missile.level,
+      orbitEvolved: this.orbitEvolved,
+      crossbowEvolved: this.crossbowEvolved,
       damageMultiplier: this.damageMultiplier
     };
   }
@@ -401,6 +425,9 @@ export class WeaponManager {
   // 스테이지 시작 시 이전 무기 상태 복원
   loadState(state) {
     if (!state) return;
+    this.orbitEvolved = state.orbitEvolved === true;
+    this.crossbowEvolved = state.crossbowEvolved === true;
+    if (this.orbitEvolved) this.orbitWeapon.orbitRadius = 92;
     if (state.orbitCount) {
       this.orbitWeapon.count = state.orbitCount;
       this.orbitWeapon.rotationSpeed = state.orbitSpeed || this.orbitWeapon.rotationSpeed;
@@ -428,9 +455,11 @@ export class WeaponManager {
 
   // 현재 장착된 무기 요약 텍스트
   getActiveWeaponsSummary() {
-    const list = [`위성 ${this.orbitWeapon.count}기`];
+    const orbitName = this.orbitEvolved ? ORBIT_EVOLUTION.name : '공전 칼날';
+    const crossbowName = this.crossbowEvolved ? CROSSBOW_EVOLUTION.name : '석궁';
+    const list = [`${orbitName} ${this.orbitWeapon.count}기`];
     if (this.gun.level > 0) list.push(`권총 Lv.${this.gun.level}`);
-    if (this.crossbow.level > 0) list.push(`석궁 Lv.${this.crossbow.level}`);
+    if (this.crossbow.level > 0) list.push(`${crossbowName} Lv.${this.crossbow.level}`);
     if (this.laser.level > 0) list.push(`레이저 Lv.${this.laser.level}`);
     if (this.shotgun.level > 0) list.push(`산탄총 Lv.${this.shotgun.level}`);
     if (this.missile.level > 0) list.push(`유도탄 Lv.${this.missile.level}`);

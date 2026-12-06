@@ -108,7 +108,8 @@ export class GameScene extends Phaser.Scene {
         if (!this.isPaused && !this.isGameOver) {
           const enemy = enemySprite.enemyInstance;
           if (enemy) {
-            this.player.takeDamage(enemy.damage);
+            const isOpening = this.stageNumber === 1 && this.elapsedTime < 8 && !enemy.isBoss;
+            this.player.takeDamage(isOpening ? Math.ceil(enemy.damage / 2) : enemy.damage);
           }
         }
       }
@@ -132,6 +133,18 @@ export class GameScene extends Phaser.Scene {
         this.weaponManager.upgrade(weaponId);
         this.physics.resume();
         this.isPaused = false;
+        if (this.stageNumber === 1 && !this.registry.get('showedBattleControls')) {
+          this.registry.set('showedBattleControls', true);
+          const hint = this.add.text(width / 2, height - 64, '드래그 또는 방향키/WASD로 이동\n공격은 자동', {
+            fontFamily: 'sans-serif',
+            fontSize: '18px',
+            color: '#ffffff',
+            backgroundColor: '#2c3440',
+            padding: { x: 12, y: 8 },
+            align: 'center'
+          }).setOrigin(0.5).setDepth(12);
+          this.time.delayedCall(5000, () => hint.destroy());
+        }
       });
     }
   }

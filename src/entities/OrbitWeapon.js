@@ -1,3 +1,5 @@
+import { BASE_ORBIT_SPEED } from '../config/WeaponEvolutions.js';
+
 const BLADE_TEXTURE = 'orbit-blade';
 const BLADE_SIZE = 28;
 
@@ -30,7 +32,7 @@ export class OrbitWeapon {
     this.player = player;
 
     this.orbitRadius = 65; // 회전 반경
-    this.rotationSpeed = 3.84; // 회전/공격 속도 20% 상향 (기존 3.2 -> 3.84 rad/s)
+    this.rotationSpeed = BASE_ORBIT_SPEED;
     this.currentAngle = 0;
     this.count = 1; // 무기 개수 (기본 1개)
     this.damage = 15;

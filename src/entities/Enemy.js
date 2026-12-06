@@ -25,7 +25,7 @@ export class Enemy {
 
     // 보스일 경우 체력바 그래픽 생성
     if (this.isBoss) {
-      this.hpBar = scene.add.graphics();
+      this.hpBar = scene.add.graphics().setDepth(2);
       this.updateBossHpBar();
     }
 
@@ -43,6 +43,12 @@ export class Enemy {
   updateBossHpBar() {
     if (!this.hpBar || !this.sprite) return;
     this.hpBar.clear();
+    this.hpBar.lineStyle(this.enraged ? 4 : 2, 0xef4444, 0.8);
+    this.hpBar.strokeCircle(this.x, this.y, this.radius + 2);
+    if (this.splitOnDeath) {
+      this.hpBar.lineStyle(1, 0xef4444, 0.65);
+      this.hpBar.strokeCircle(this.x, this.y, this.radius + 7);
+    }
 
     const barWidth = Math.max(50, this.radius * 2.2);
     const barHeight = 6;

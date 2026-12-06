@@ -2,19 +2,19 @@ import { createButton } from '../ui/UIHelper.js';
 import { SoundManager } from '../audio/SoundManager.js';
 import { showAudioSettings } from '../ui/AudioSettings.js';
 
+export function preloadTitleAssets(scene) {
+  if (!scene.textures.exists('player')) {
+    scene.load.image('player', 'assets/images/player.png');
+  }
+  if (!scene.textures.exists('background')) {
+    scene.load.image('background', 'assets/images/background.png');
+  }
+  SoundManager.preload(scene);
+}
+
 export class TitleScene extends Phaser.Scene {
   constructor() {
     super({ key: 'TitleScene' });
-  }
-
-  preload() {
-    if (!this.textures.exists('player')) {
-      this.load.image('player', 'assets/images/player.png');
-    }
-    if (!this.textures.exists('background')) {
-      this.load.image('background', 'assets/images/background.png');
-    }
-    SoundManager.preload(this);
   }
 
   create() {

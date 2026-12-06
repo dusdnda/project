@@ -1,4 +1,5 @@
 import { createSkillCard } from './UIHelper.js';
+import { ORBIT_EVOLUTION, CROSSBOW_EVOLUTION } from '../config/WeaponEvolutions.js';
 
 export class LevelUpPopup {
   constructor(scene, onSelectSkill) {
@@ -63,27 +64,27 @@ export class LevelUpPopup {
         {
           id: 'gun',
           name: gunLvl === 0 ? '🔫 신규 무기: 권총/오토라이플' : `🔫 권총 강화 (Lv.${gunLvl + 1})`,
-          desc: gunLvl === 0 ? '가장 가까운 적 자동 단일 조준 사격 (0.55초)' : '연사 속도 15% 및 탄환 공격력 대폭 증가'
+          desc: gunLvl === 0 ? '가장 가까운 적 자동 단일 조준 사격 (0.55초)' : '탄환 기본 피해 +8'
         },
         {
           id: 'crossbow',
           name: crossLvl === 0 ? '🏹 신규 무기: 강습 석궁' : `🏹 강습 석궁 강화 (Lv.${crossLvl + 1})`,
-          desc: crossLvl === 0 ? '적 무리를 꿰뚫는 강력한 다중 관통 화살 발사' : '관통 횟수 +1 및 볼트 위력 대폭 증가'
+          desc: crossLvl === 0 ? '화살 1발로 최대 3마리 타격' : `최대 타격 대상 ${2 + crossLvl} → ${3 + crossLvl} · 기본 피해 +12`
         },
         {
           id: 'laser',
           name: laserLvl === 0 ? '⚡ 신규 무기: 에너지 레이저' : `⚡ 에너지 레이저 강화 (Lv.${laserLvl + 1})`,
-          desc: laserLvl === 0 ? '화면을 가로지르는 순간 관통 빔 일제 발사 (광역)' : '레이저 빔 굵기 확장 및 광역 공격력 증가'
+          desc: laserLvl === 0 ? '화면을 가로지르는 관통 빔 발사' : '빔 너비 +2 · 기본 피해 +10'
         },
         {
           id: 'shotgun',
           name: shotgunLvl === 0 ? '신규 무기: 산탄총' : `산탄총 강화 (Lv.${shotgunLvl + 1})`,
-          desc: shotgunLvl === 0 ? '가까운 적에게 부채꼴로 5발 발사' : '산탄 한 발당 공격력 증가'
+          desc: shotgunLvl === 0 ? '가까운 적에게 부채꼴로 5발 발사' : '산탄 한 발당 기본 피해 +4'
         },
         {
           id: 'missile',
           name: missileLvl === 0 ? '신규 무기: 유도탄' : `유도탄 강화 (Lv.${missileLvl + 1})`,
-          desc: missileLvl === 0 ? '적을 추적해 충돌 지점 주변에 피해' : '폭발 공격력 증가'
+          desc: missileLvl === 0 ? '적을 추적해 충돌 지점 주변에 피해' : '폭발 기본 피해 +12'
         },
         {
           id: 'add_orb',
@@ -96,16 +97,17 @@ export class LevelUpPopup {
       skillPool = [
         { id: 'add_orb', name: '🪐 위성 무기 추가', desc: '몸 주위를 회전하는 무기 +1개 추가' },
         { id: 'speed_up', name: '⚡ 위성 회전 속도 증가', desc: '무기 공전 속도 25% 증가' },
-        { id: 'damage_boost', name: '💥 전 무기 화력 강화', desc: '모든 장착 무기 공격력 +15% 증가' },
+        { id: 'damage_boost', name: '💥 전 무기 화력 강화', desc: '전 무기 피해 배율에 +15%p' },
         { id: 'player_speed', name: '👟 이동 속도 증가', desc: '플레이어 이동 속도 20% 증가' },
         { id: 'heal', name: '💖 체력 회복', desc: '체력 +40 즉시 회복' }
       ];
     }
 
-    // 무작위 3개 셔플
-    const shuffled = Phaser.Utils.Array.Shuffle([...skillPool]).slice(0, 3);
+    const state = weaponState || {};
+    const evolutions = [ORBIT_EVOLUTION, CROSSBOW_EVOLUTION].filter((evolution) => evolution.canEvolve(state));
+    const choices = [...evolutions, ...Phaser.Utils.Array.Shuffle(skillPool)].slice(0, 3);
 
-    shuffled.forEach((skill, index) => {
+    choices.forEach((skill, index) => {
       const cardY = height * 0.36 + index * 95;
       const card = createSkillCard(this.scene, width / 2, cardY, 360, 80, skill.name, skill.desc, () => {
         this.close();
@@ -115,6 +117,21 @@ export class LevelUpPopup {
       });
       this.container.add(card);
     });
+
+    const hints = [];
+    if (!state.orbitEvolved) hints.push('‘위성 회전 속도 증가’를 한 번 고르면\n광역 공전 칼날을 선택할 수 있어요.');
+    if (!state.crossbowEvolved) hints.push('석궁을 장착하고 ‘전 무기 화력 강화’를 한 번 고르면\n분열 석궁을 선택할 수 있어요.');
+    if (hints.length) {
+      const hint = this.scene.add.text(width / 2, height * 0.68,
+        ['조합을 완성하면 다음 강화 선택에 진화가 나와요.', ...hints].join('\n\n'), {
+        fontFamily: 'sans-serif',
+        fontSize: '14px',
+        lineSpacing: 8,
+        color: '#f59e0b',
+        align: 'center'
+      }).setOrigin(0.5, 0);
+      this.container.add(hint);
+    }
   }
 
   close() {
