@@ -23,11 +23,8 @@ export class Enemy {
     this.sprite.body.setCircle(this.sprite.width / 2);
     this.sprite.enemyInstance = this;
 
-    // 보스일 경우 체력바 그래픽 생성
-    if (this.isBoss) {
-      this.hpBar = scene.add.graphics().setDepth(2);
-      this.updateBossHpBar();
-    }
+    this.hpBar = scene.add.graphics().setDepth(2).setPosition(x, y);
+    this.drawHealthBar();
 
     this.hitCooldown = 0;
   }
@@ -40,36 +37,33 @@ export class Enemy {
     return this.sprite ? this.sprite.y : 0;
   }
 
-  updateBossHpBar() {
-    if (!this.hpBar || !this.sprite) return;
+  drawHealthBar() {
     this.hpBar.clear();
-    this.hpBar.lineStyle(this.enraged ? 4 : 2, 0xef4444, 0.8);
-    this.hpBar.strokeCircle(this.x, this.y, this.radius + 2);
-    if (this.splitOnDeath) {
-      this.hpBar.lineStyle(1, 0xef4444, 0.65);
-      this.hpBar.strokeCircle(this.x, this.y, this.radius + 7);
+    if (this.isBoss) {
+      this.hpBar.lineStyle(this.enraged ? 4 : 2, 0xef4444, 0.8);
+      this.hpBar.strokeCircle(0, 0, this.radius + 2);
+      if (this.splitOnDeath) {
+        this.hpBar.lineStyle(1, 0xef4444, 0.65);
+        this.hpBar.strokeCircle(0, 0, this.radius + 7);
+      }
     }
 
-    const barWidth = Math.max(50, this.radius * 2.2);
-    const barHeight = 6;
-    const bx = this.sprite.x - barWidth / 2;
-    const by = this.sprite.y - this.radius - 12;
-
-    // 배경
+    const barWidth = this.isBoss ? Math.max(50, this.radius * 2.2) : this.radius * 2;
+    const barHeight = this.isBoss ? 6 : 4;
+    const bx = -barWidth / 2;
+    const by = -this.radius - (this.isBoss ? 12 : 7);
     this.hpBar.fillStyle(0x15191f, 0.85);
-    this.hpBar.fillRect(bx, by, barWidth, barHeight);
+    this.hpBar.fillRect(bx - 1, by - 1, barWidth + 2, barHeight + 2);
 
-    // 게이지
-    const ratio = Math.max(0, this.hp / this.maxHp);
-    const barColor = (this.isFinal && ratio < 0.5) ? 0xef4444 : this.color;
-    this.hpBar.fillStyle(barColor, 1);
+    const ratio = this.hp / this.maxHp;
+    this.hpBar.fillStyle(this.color, 1);
     this.hpBar.fillRect(bx, by, barWidth * ratio, barHeight);
   }
 
   takeDamage(amount) {
     if (this.hitCooldown > 0 || !this.sprite) return false;
 
-    this.hp -= amount;
+    this.hp = Math.max(0, this.hp - amount);
     this.hitCooldown = 180; // 0.18초 무적
 
     // 피격 플래시 효과
@@ -80,20 +74,17 @@ export class Enemy {
       }
     });
 
-    if (this.isBoss) {
-      if (this.isFinal && !this.enraged && (this.hp / this.maxHp) < 0.5) {
-        this.enraged = true;
-        this.speed *= 1.25;
-        this.color = 0xef4444;
-      }
-      this.updateBossHpBar();
-    }
-
     if (this.hp <= 0) {
       this.destroy();
       return true; // 사망
     }
 
+    if (this.isFinal && !this.enraged && (this.hp / this.maxHp) < 0.5) {
+      this.enraged = true;
+      this.speed *= 1.25;
+      this.color = 0xef4444;
+    }
+    this.drawHealthBar();
     return false;
   }
 
@@ -112,14 +103,7 @@ export class Enemy {
       this.sprite.body.setVelocity((dx / dist) * this.speed, (dy / dist) * this.speed);
     }
 
-    if (this.isBoss) {
-      if (this.isFinal && !this.enraged && (this.hp / this.maxHp) < 0.5) {
-        this.enraged = true;
-        this.speed *= 1.25;
-        this.color = 0xef4444;
-      }
-      this.updateBossHpBar();
-    }
+    this.hpBar.setPosition(this.x, this.y);
   }
 
   stop() {

@@ -1,6 +1,7 @@
 import { Enemy } from './Enemy.js';
 import { SoundManager } from '../audio/SoundManager.js';
 import { getBossSpawnPosition, showBossWarning } from '../ui/BossWarning.js';
+import { showDamageImpact } from '../ui/WeaponEffects.js';
 
 export class EnemyManager {
   constructor(scene, player, stageConfig, onEnemyKilled, onStageClear) {
@@ -119,6 +120,9 @@ export class EnemyManager {
     const splitOnDeath = enemy.splitOnDeath;
 
     const isKilled = enemy.takeDamage(amount);
+    const damage = previousHp - enemy.hp;
+    if (damage <= 0) return false;
+    showDamageImpact(this.scene, deathX, deathY, enemy.radius, damage, isBoss);
     if (isKilled) {
       this.enemies = this.enemies.filter(e => e !== enemy);
       this.group.remove(enemySprite, true, true);
@@ -146,7 +150,7 @@ export class EnemyManager {
         }
       }
     }
-    return enemy.hp < previousHp;
+    return true;
   }
 
   spawnMiniBosses(x, y) {

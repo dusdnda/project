@@ -3,6 +3,8 @@ import { SoundManager } from '../audio/SoundManager.js';
 import { showMissileExplosion, showMuzzleFlash } from '../ui/WeaponEffects.js';
 import { ORBIT_EVOLUTION, CROSSBOW_EVOLUTION } from '../config/WeaponEvolutions.js';
 
+const WEAPON_DAMAGE_BOOST = 1.2;
+
 export class WeaponManager {
   constructor(scene, player, enemyManager) {
     this.scene = scene;
@@ -44,7 +46,7 @@ export class WeaponManager {
       (bulletSprite, enemySprite) => {
         if (this.scene.isGameOver || !bulletSprite.active || !this.enemyManager.canTarget(enemySprite)) return;
         if (bulletSprite.sourceEnemy === enemySprite) return;
-        const damage = Math.round(bulletSprite.damageValue * this.damageMultiplier);
+        const damage = this.getDamage(bulletSprite.damageValue);
         if (bulletSprite.isMissile) {
           this.explodeMissile(bulletSprite, enemySprite, damage);
         } else {
@@ -63,7 +65,7 @@ export class WeaponManager {
         if (boltSprite.hitEnemies && boltSprite.hitEnemies.has(enemySprite)) return;
 
         boltSprite.hitEnemies.add(enemySprite);
-        const damage = Math.round(boltSprite.damageValue * this.damageMultiplier);
+        const damage = this.getDamage(boltSprite.damageValue);
         const { x, y } = enemySprite;
         const hit = this.enemyManager.damageEnemy(enemySprite, damage);
         if (hit && boltSprite.canSplit && !this.scene.isGameOver) {
@@ -84,7 +86,7 @@ export class WeaponManager {
       this.enemyManager.group,
       (orb, enemySprite) => {
         if (!this.scene.isPaused && !this.scene.isGameOver) {
-          const damage = Math.round(this.orbitWeapon.damage * this.damageMultiplier);
+          const damage = this.getDamage(this.orbitWeapon.damage);
           const hit = this.enemyManager.damageEnemy(enemySprite, damage);
           if (hit && this.bladeSoundCooldown <= 0) {
             SoundManager.playWeapon(this.scene, 'blade-hit');
@@ -93,6 +95,10 @@ export class WeaponManager {
         }
       }
     );
+  }
+
+  getDamage(baseDamage) {
+    return Math.round(baseDamage * this.damageMultiplier * WEAPON_DAMAGE_BOOST);
   }
 
   // 가장 가까운 적 탐색
@@ -277,7 +283,7 @@ export class WeaponManager {
     });
 
     // 빔 선상에 있는 모든 적 타격 판정
-    const damage = Math.round((this.laser.baseDamage + (this.laser.level - 1) * 10) * this.damageMultiplier);
+    const damage = this.getDamage(this.laser.baseDamage + (this.laser.level - 1) * 10);
     const hitThreshold = 22 + beamWidth;
 
     this.enemyManager.enemies.forEach(enemy => {

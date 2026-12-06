@@ -1,7 +1,7 @@
 import { SoundManager } from '../audio/SoundManager.js';
 
 export class Player {
-  constructor(scene, x, y, onDie) {
+  constructor(scene, x, y, onDie, expRate = 1) {
     this.scene = scene;
     this.onDie = onDie;
 
@@ -13,7 +13,8 @@ export class Player {
     this.hp = 100;
     this.level = 1;
     this.exp = 0;
-    this.nextLevelExp = 20;
+    this.baseNextLevelExp = 20;
+    this.expRate = expRate;
 
     // 피격 무적 시간
     this.invulnerableTime = 0;
@@ -90,12 +91,16 @@ export class Player {
     }
   }
 
+  get nextLevelExp() {
+    return Math.round(this.baseNextLevelExp * this.expRate);
+  }
+
   addExp(amount, onLevelUp) {
     this.exp += amount;
     while (this.exp >= this.nextLevelExp) {
       this.exp -= this.nextLevelExp;
       this.level += 1;
-      this.nextLevelExp = Math.floor(this.nextLevelExp * 1.5);
+      this.baseNextLevelExp = Math.floor(this.baseNextLevelExp * 1.5);
       SoundManager.playLevelUp(this.scene);
 
       // 레벨업 시 체력 25% 회복

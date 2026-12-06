@@ -38,7 +38,7 @@ export class GameScene extends Phaser.Scene {
     this.isGameOver = false;
     this.elapsedTime = 0;
     this.killCount = this.totalKills;
-    this.pendingSkillPoints = 0;
+    this.pendingSkillLevels = [];
 
     const { width, height } = this.scale;
 
@@ -62,13 +62,15 @@ export class GameScene extends Phaser.Scene {
     this.hud = new HUD(this, this.stageNumber, this.stageConfig.name);
 
     // 3. 플레이어 생성
-    this.player = new Player(this, width / 2, height / 2, () => this.handleGameOver());
+    const expRate = this.stageConfig.stage >= 3 ? 0.325 : 0.5;
+    this.player = new Player(this, width / 2, height / 2, () => this.handleGameOver(), expRate);
 
     // 4. 경험치 보석 관리자
-    this.gemManager = new GemManager(this, this.player, (exp) => {
+    const gainExp = (exp) => {
       this.player.addExp(exp, (newLevel) => this.onPlayerLevelUp(newLevel));
-      if (this.pendingSkillPoints > 0) this.startLevelUpSelection();
-    });
+      if (this.pendingSkillLevels.length) this.startLevelUpSelection();
+    };
+    this.gemManager = new GemManager(this, this.player, gainExp);
 
     // 5. 적 관리자 (스테이지별 보스 및 웨이브 제어)
     this.enemyManager = new EnemyManager(
@@ -89,7 +91,7 @@ export class GameScene extends Phaser.Scene {
     if (this.savedPlayerState) {
       this.player.level = this.savedPlayerState.level;
       this.player.exp = this.savedPlayerState.exp;
-      this.player.nextLevelExp = this.savedPlayerState.nextLevelExp;
+      this.player.baseNextLevelExp = this.savedPlayerState.baseNextLevelExp ?? this.savedPlayerState.nextLevelExp;
       this.player.maxHp = this.savedPlayerState.maxHp;
       this.player.hp = this.savedPlayerState.hp;
       this.player.speed = this.savedPlayerState.speed;
@@ -128,7 +130,9 @@ export class GameScene extends Phaser.Scene {
       }
     );
 
-    if (!this.savedPlayerState) {
+    if (this.savedPlayerState) {
+      gainExp(0);
+    } else {
       this.isPaused = true;
       this.physics.pause();
       showStarterWeaponPopup(this, (weaponId) => {
@@ -160,6 +164,7 @@ export class GameScene extends Phaser.Scene {
       level: this.player.level,
       exp: this.player.exp,
       nextLevelExp: this.player.nextLevelExp,
+      baseNextLevelExp: this.player.baseNextLevelExp,
       hp: hp,
       maxHp: this.player.maxHp,
       speed: this.player.speed,
@@ -169,7 +174,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   onPlayerLevelUp(newLevel) {
-    this.pendingSkillPoints += newLevel === 3 ? 2 : 1;
+    this.pendingSkillLevels.push(newLevel);
+    if (newLevel === 3) this.pendingSkillLevels.push(newLevel);
   }
 
   startLevelUpSelection() {
@@ -178,7 +184,8 @@ export class GameScene extends Phaser.Scene {
     this.physics.pause();
     if (this.player) this.player.stop();
     if (this.enemyManager) this.enemyManager.stopAll();
-    this.levelUpPopup.show(this.player.level, this.pendingSkillPoints, this.weaponManager.getState());
+    this.hud.update(this.player, this.elapsedTime, this.killCount);
+    this.levelUpPopup.show(this.pendingSkillLevels[0], this.pendingSkillLevels.length, this.weaponManager.getState());
   }
 
   applySkill(skillId) {
@@ -190,12 +197,12 @@ export class GameScene extends Phaser.Scene {
       this.weaponManager.upgrade(skillId);
     }
 
-    this.pendingSkillPoints -= 1;
+    this.pendingSkillLevels.shift();
 
-    if (this.pendingSkillPoints > 0) {
+    if (this.pendingSkillLevels.length) {
       this.time.delayedCall(100, () => {
         if (!this.isGameOver) {
-          this.levelUpPopup.show(this.player.level, this.pendingSkillPoints, this.weaponManager.getState());
+          this.levelUpPopup.show(this.pendingSkillLevels[0], this.pendingSkillLevels.length, this.weaponManager.getState());
         }
       });
     } else {

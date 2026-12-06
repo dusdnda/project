@@ -65,3 +65,7 @@
 2026-12-06 14:49:23 / 조합 진화 안내 문장 개선 및 화면에 온전히 들어온 적만 자동 공격 / src/config/WeaponEvolutions.js, src/ui/LevelUpPopup.js, src/entities/EnemyManager.js, src/entities/WeaponManager.js, spec.md, tasks.md, prompt.txt, work-log.md / 조준과 피해가 전장 경계 판정을 공유하도록 바꾸고 로컬 Edge에서 경계와 진화 타격을 검증함
 
 2026-12-06 15:01:13 / 10개 전장 배경 제작 및 패배 후 무기 상태를 유지하는 재도전 / assets/images/stages/stage-01.jpg~stage-10.jpg, src/scenes/GameScene.js, src/scenes/ResultScene.js, CREDITS.md, spec.md, tasks.md, prompt.txt, work-log.md / 전장별 이미지는 입장 시 로드하고 재도전에는 패배 시점의 상태를 기존 복원 흐름에 전달해 로컬 Edge에서 확인함
+
+2026-12-06 15:39:53 / 3스테이지부터 레벨업 경험치 기준을 65%로 조정 / src/entities/Player.js, src/scenes/GameScene.js, spec.md, tasks.md, prompt.txt, work-log.md / 기존 레벨별 증가 곡선을 기준으로 삼아 스테이지 이동과 재도전 때 보정이 누적되지 않도록 구현하고 로컬 Edge에서 확인함
+
+2026-12-06 15:52:28 / 레벨업 필요 경험치 완화, 무기 피해 상향과 타격 피드백 추가 / src/scenes/GameScene.js, src/entities/WeaponManager.js, src/entities/Enemy.js, src/entities/EnemyManager.js, src/ui/WeaponEffects.js, spec.md, tasks.md, prompt.txt, work-log.md / 공통 무기 피해 배율과 실제 체력 감소 지점에 효과를 연결하고 여러 레벨에 걸친 강화 순서를 로컬 Edge에서 검증함
