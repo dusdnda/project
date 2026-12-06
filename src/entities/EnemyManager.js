@@ -59,7 +59,7 @@ export class EnemyManager {
     if (this.elapsedGameTime >= 20) {
       hp = Math.floor(hp * 1.25);
       speed = Math.floor(speed * 1.1);
-      damage = Math.floor(damage * 1.2);
+      damage = Math.round(damage * 1.4);
     }
 
     const enemy = new Enemy(this.scene, x, y, { hp, speed, damage });
@@ -137,8 +137,9 @@ export class EnemyManager {
 
   damageEnemy(enemySprite, amount) {
     const enemy = enemySprite.enemyInstance;
-    if (!enemy) return;
+    if (!enemy) return false;
 
+    const previousHp = enemy.hp;
     const deathX = enemy.x;
     const deathY = enemy.y;
     const isBoss = enemy.isBoss;
@@ -172,6 +173,7 @@ export class EnemyManager {
         }
       }
     }
+    return enemy.hp < previousHp;
   }
 
   spawnMiniBosses(x, y) {

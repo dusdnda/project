@@ -4,6 +4,8 @@ import { EnemyManager } from '../entities/EnemyManager.js';
 import { GemManager } from '../entities/GemManager.js';
 import { HUD } from '../ui/HUD.js';
 import { LevelUpPopup } from '../ui/LevelUpPopup.js';
+import { showStarterWeaponPopup } from '../ui/StarterWeaponPopup.js';
+import { createButton } from '../ui/UIHelper.js';
 import { getStageConfig } from '../config/StageConfig.js';
 import { SoundManager } from '../audio/SoundManager.js';
 
@@ -26,6 +28,7 @@ export class GameScene extends Phaser.Scene {
       this.load.image('background', 'assets/images/background.png');
     }
     SoundManager.preload(this);
+    this.stageBGMKey = SoundManager.preloadStageBGM(this, this.stageNumber);
   }
 
   create() {
@@ -39,9 +42,12 @@ export class GameScene extends Phaser.Scene {
     this.stageConfig = getStageConfig(this.stageNumber);
 
     // 0. 사운드 시스템 및 BGM 초기화, 소리 토글 버튼
-    SoundManager.initUserInteraction(this);
-    SoundManager.playBGM(this);
+    if (this.sound.locked) SoundManager.initUserInteraction(this, this.stageBGMKey);
+    SoundManager.playBGM(this, this.stageBGMKey);
     SoundManager.createSoundToggle(this, width - 25, 34);
+    createButton(this, width - 70, 34, 'Ⅱ', () => this.pauseBattle(), {
+      width: 40, height: 36, type: 'secondary'
+    }).setDepth(15);
 
     // 1. 전장 배경 이미지
     if (this.textures.exists('background') && this.textures.get('background').key !== '__MISSING') {
@@ -59,6 +65,7 @@ export class GameScene extends Phaser.Scene {
     // 4. 경험치 보석 관리자
     this.gemManager = new GemManager(this, this.player, (exp) => {
       this.player.addExp(exp, (newLevel) => this.onPlayerLevelUp(newLevel));
+      if (this.pendingSkillPoints > 0) this.startLevelUpSelection();
     });
 
     // 5. 적 관리자 (스테이지별 보스 및 웨이브 제어)
@@ -73,7 +80,7 @@ export class GameScene extends Phaser.Scene {
       () => this.handleStageClear()
     );
 
-    // 6. 다중 무기 관리자 (위성 무기, 권총, 석궁, 레이저)
+    // 6. 다중 무기 관리자
     this.weaponManager = new WeaponManager(this, this.player, this.enemyManager);
 
     // 스테이지 간 상태 복원 (무기들, 레벨, 속도 등 유지)
@@ -117,6 +124,16 @@ export class GameScene extends Phaser.Scene {
         }
       }
     );
+
+    if (!this.savedPlayerState) {
+      this.isPaused = true;
+      this.physics.pause();
+      showStarterWeaponPopup(this, (weaponId) => {
+        this.weaponManager.upgrade(weaponId);
+        this.physics.resume();
+        this.isPaused = false;
+      });
+    }
   }
 
   getPlayerState(healBonus = false) {
@@ -137,15 +154,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   onPlayerLevelUp(newLevel) {
-    if (newLevel === 2) {
-      this.pendingSkillPoints = 1;
-    } else if (newLevel === 3) {
-      this.pendingSkillPoints = 3;
-      this.startLevelUpSelection();
-    } else if (newLevel > 3) {
-      this.pendingSkillPoints = (this.pendingSkillPoints || 0) + 1;
-      this.startLevelUpSelection();
-    }
+    this.pendingSkillPoints += newLevel === 3 ? 2 : 1;
   }
 
   startLevelUpSelection() {
@@ -189,10 +198,19 @@ export class GameScene extends Phaser.Scene {
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
 
+  pauseBattle() {
+    if (this.isPaused || this.isGameOver) return;
+    this.player.stop();
+    SoundManager.pauseAll();
+    this.scene.pause();
+    this.scene.launch('PauseScene');
+  }
+
   handleGameOver() {
     if (this.isGameOver) return;
     this.isGameOver = true;
 
+    SoundManager.stopBGM();
     SoundManager.playGameOver(this);
 
     const finalTime = this.getFormattedTime();
@@ -215,6 +233,7 @@ export class GameScene extends Phaser.Scene {
     if (this.isGameOver) return;
     this.isGameOver = true;
 
+    SoundManager.stopBGM();
     SoundManager.playClear(this);
 
     const finalTime = this.getFormattedTime();

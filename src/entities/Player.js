@@ -6,14 +6,14 @@ export class Player {
     this.onDie = onDie;
 
     this.speed = 242; // 기본 이동 속도 10% 상향 (기존 220 -> 242)
-    this.radius = 18;
+    this.radius = 27;
 
     // 체력 및 레벨 관련
     this.maxHp = 100;
     this.hp = 100;
     this.level = 1;
     this.exp = 0;
-    this.nextLevelExp = 30;
+    this.nextLevelExp = 20;
 
     // 피격 무적 시간
     this.invulnerableTime = 0;
@@ -69,7 +69,7 @@ export class Player {
     if (this.scene.isPaused || this.invulnerableTime > 0 || this.hp <= 0) return;
 
     this.hp = Math.max(0, this.hp - amount);
-    this.invulnerableTime = 600; // 0.6초 무적
+    this.invulnerableTime = 480;
     SoundManager.playHit(this.scene);
 
     // 피격 시 카메라 흔들림 및 깜빡임 연출
@@ -78,8 +78,8 @@ export class Player {
       targets: this.sprite,
       alpha: 0.3,
       yoyo: true,
-      repeat: 3,
-      duration: 75,
+      repeat: 2,
+      duration: 80,
       onComplete: () => {
         if (this.sprite) this.sprite.setAlpha(1);
       }

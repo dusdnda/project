@@ -56,6 +56,8 @@ export class LevelUpPopup {
       const gunLvl = (weaponState && weaponState.gunLevel) || 0;
       const crossLvl = (weaponState && weaponState.crossbowLevel) || 0;
       const laserLvl = (weaponState && weaponState.laserLevel) || 0;
+      const shotgunLvl = weaponState?.shotgunLevel || 0;
+      const missileLvl = weaponState?.missileLevel || 0;
 
       skillPool = [
         {
@@ -72,6 +74,16 @@ export class LevelUpPopup {
           id: 'laser',
           name: laserLvl === 0 ? '⚡ 신규 무기: 에너지 레이저' : `⚡ 에너지 레이저 강화 (Lv.${laserLvl + 1})`,
           desc: laserLvl === 0 ? '화면을 가로지르는 순간 관통 빔 일제 발사 (광역)' : '레이저 빔 굵기 확장 및 광역 공격력 증가'
+        },
+        {
+          id: 'shotgun',
+          name: shotgunLvl === 0 ? '신규 무기: 산탄총' : `산탄총 강화 (Lv.${shotgunLvl + 1})`,
+          desc: shotgunLvl === 0 ? '가까운 적에게 부채꼴로 5발 발사' : '산탄 한 발당 공격력 증가'
+        },
+        {
+          id: 'missile',
+          name: missileLvl === 0 ? '신규 무기: 유도탄' : `유도탄 강화 (Lv.${missileLvl + 1})`,
+          desc: missileLvl === 0 ? '적을 추적해 충돌 지점 주변에 피해' : '폭발 공격력 증가'
         },
         {
           id: 'add_orb',

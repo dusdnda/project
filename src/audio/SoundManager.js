@@ -1,17 +1,29 @@
 /**
  * 사운드 매니저 (SoundManager)
  * - 효과음 볼륨: 0.5
- * - BGM 볼륨: 0.3 (반복 재생, assets/audio/bgm.mp3)
+ * - BGM 볼륨: 0.3 (타이틀 및 스테이지별 반복 재생)
  * - 반복 효과음(경험치, 피격 등): 재생 시 피치 미세 변조
  * - 버튼 효과음: 피치 고정
  * - 첫 터치/클릭 시 자동 BGM 재생 및 화면 구석 소리 토글 버튼 지원
  */
 
+const WEAPON_SOUNDS = {
+  pistol: 0.24,
+  shotgun: 0.34,
+  crossbow: 0.24,
+  laser: 0.22,
+  'missile-launch': 0.24,
+  'missile-impact': 0.32,
+  'blade-hit': 0.19
+};
+
 class SoundManagerClass {
   constructor() {
     this.isMuted = false;
+    this.musicEnabled = true;
+    this.effectsEnabled = true;
     this.bgm = null;
-    this.bgmStarted = false;
+    this.bgmKey = null;
     this.sfxVolume = 0.5;
     this.bgmVolume = 0.3;
   }
@@ -27,44 +39,60 @@ class SoundManagerClass {
     if (!scene.cache.audio.exists('clear')) scene.load.audio('clear', 'assets/audio/clear.wav');
     if (!scene.cache.audio.exists('gameover')) scene.load.audio('gameover', 'assets/audio/gameover.wav');
     if (!scene.cache.audio.exists('bgm')) scene.load.audio('bgm', 'assets/audio/bgm.mp3');
+    for (const name of Object.keys(WEAPON_SOUNDS)) {
+      const key = `weapon-${name}`;
+      if (!scene.cache.audio.exists(key)) scene.load.audio(key, `assets/audio/weapons/${name}.wav`);
+    }
   }
 
-  initUserInteraction(scene) {
-    if (this.bgmStarted) return;
+  preloadStageBGM(scene, stageNumber) {
+    const key = `stage-bgm-${stageNumber}`;
+    if (!scene.cache.audio.exists(key)) {
+      scene.load.audio(key, `assets/audio/stages/stage-${String(stageNumber).padStart(2, '0')}.wav`);
+    }
+    return key;
+  }
+
+  initUserInteraction(scene, key = 'bgm') {
+    if (this.bgmKey === key && this.bgm?.isPlaying) return;
 
     const startAudio = () => {
       if (scene.sound && scene.sound.context && scene.sound.context.state === 'suspended') {
         scene.sound.context.resume();
       }
-      this.playBGM(scene);
+      this.playBGM(scene, key);
     };
 
     scene.input.once('pointerdown', startAudio);
   }
 
-  playBGM(scene) {
+  playBGM(scene, key = 'bgm') {
     if (!scene || !scene.sound) return;
+    if (!scene.cache.audio.exists(key)) key = 'bgm';
+    if (!scene.cache.audio.exists(key)) return;
+
+    if (this.bgmKey !== key) this.stopBGM();
 
     if (!this.bgm) {
-      if (!scene.cache.audio.exists('bgm')) return;
-      this.bgm = scene.sound.add('bgm', {
+      this.bgm = scene.sound.add(key, {
         loop: true,
-        volume: this.isMuted ? 0 : this.bgmVolume
+        volume: this.musicVolume
       });
+      this.bgmKey = key;
     }
 
-    if (this.bgm && !this.bgm.isPlaying) {
+    if (!this.bgm.isPlaying && !this.bgm.isPaused) {
       this.bgm.play();
-      this.bgmStarted = true;
     }
   }
 
   stopBGM() {
-    if (this.bgm && this.bgm.isPlaying) {
+    if (this.bgm) {
       this.bgm.stop();
-      this.bgm = null;
-      this.bgmStarted = false;
+      this.bgm.destroy();
     }
+    this.bgm = null;
+    this.bgmKey = null;
   }
 
   pauseAll() {
@@ -74,21 +102,34 @@ class SoundManagerClass {
   }
 
   resumeAll() {
-    if (this.bgm && this.bgm.isPaused && !this.isMuted) {
+    if (this.bgm && this.bgm.isPaused) {
       this.bgm.resume();
     }
   }
 
-  toggleMute(scene) {
+  get musicVolume() {
+    return this.isMuted || !this.musicEnabled ? 0 : this.bgmVolume;
+  }
+
+  toggleMusic() {
+    this.musicEnabled = !this.musicEnabled;
+    this.bgm?.setVolume(this.musicVolume);
+    return this.musicEnabled;
+  }
+
+  toggleEffects() {
+    this.effectsEnabled = !this.effectsEnabled;
+    return this.effectsEnabled;
+  }
+
+  toggleMute() {
     this.isMuted = !this.isMuted;
-    if (this.bgm) {
-      this.bgm.setVolume(this.isMuted ? 0 : this.bgmVolume);
-    }
+    this.bgm?.setVolume(this.musicVolume);
     return this.isMuted;
   }
 
   playSFX(scene, key, options = {}) {
-    if (this.isMuted || !scene || !scene.sound) return;
+    if (this.isMuted || !this.effectsEnabled || !scene || !scene.sound) return;
     if (!scene.cache.audio.exists(key)) return;
 
     const volume = options.volume !== undefined ? options.volume : this.sfxVolume;
@@ -99,6 +140,10 @@ class SoundManagerClass {
     } catch (e) {
       // AudioContext 예외 안전 처리
     }
+  }
+
+  playWeapon(scene, name) {
+    this.playSFX(scene, `weapon-${name}`, { volume: WEAPON_SOUNDS[name] });
   }
 
   // 1. 버튼 클릭 (피치 고정)
@@ -159,11 +204,14 @@ class SoundManagerClass {
     const icon = scene.add.text(0, 0, this.isMuted ? '🔇' : '🔊', {
       fontSize: '15px'
     }).setOrigin(0.5);
+    const refreshIcon = () => icon.setText(this.isMuted ? '🔇' : '🔊');
+    scene.events.on('wake', refreshIcon);
+    scene.events.once('shutdown', () => scene.events.off('wake', refreshIcon));
 
     bg.on('pointerdown', (pointer, localX, localY, event) => {
       if (event && event.stopPropagation) event.stopPropagation();
-      const muted = this.toggleMute(scene);
-      icon.setText(muted ? '🔇' : '🔊');
+      this.toggleMute();
+      refreshIcon();
     });
 
     container.add([bg, icon]);

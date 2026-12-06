@@ -45,3 +45,15 @@
 2026-11-25 16:39:04 / 원스토어 SDK 초기화 재검증 실패 조사 / prompt.txt, work-log.md / 배포본에 기존 수정이 반영됐음을 확인하고 SDK의 iframe 핸드셰이크 대기 동작을 확인했으나 실제 검증 환경의 메시지는 관측하지 못함
 
 2026-11-25 16:44:00 / 전달받은 SDK 콘솔 오류와 배포본 대조 / prompt.txt, work-log.md / 오류가 가리키는 대입은 이전 배포본에만 존재하고 현재 응답은 수정되어 캐시 또는 이전 기록 여부를 확인해야 함
+
+2026-12-06 13:21:10 / 참고 게임의 자동 발사 전투 도입 검토 / prompt.txt, work-log.md / 기존 발사 무기 해금 시점과 신규 무기 도입에 따른 명세 변경 범위를 확인함
+
+2026-12-06 13:25:20 / 시작 발사 무기 5종 선택 및 1~3레벨 난이도 완화 / spec.md, tasks.md, src/config/StageConfig.js, src/entities/Player.js, src/entities/WeaponManager.js, src/scenes/GameScene.js, src/scenes/TitleScene.js, src/ui/LevelUpPopup.js, src/ui/StarterWeaponPopup.js, prompt.txt, work-log.md / 출격 직후 원거리 공격을 제공하고 첫 강화를 앞당겼으며 무기·진행 로직을 검증함
+
+2026-12-06 13:33:34 / 경험치 자력·접촉 피해·플레이어 크기·무기 연출 개선 / spec.md, tasks.md, src/entities/GemManager.js, src/entities/EnemyManager.js, src/entities/Player.js, src/entities/OrbitWeapon.js, src/entities/WeaponManager.js, src/ui/WeaponEffects.js, prompt.txt, work-log.md / 근거리 수집을 쉽게 하고 웨이브 중반 접촉 위험을 높였으며 무기별 시각 효과와 판정을 검증함
+
+2026-12-06 13:42:39 / 전장별 배경음악 10곡·일시 정지·붉은 인간형 적 추가 / assets/audio/stages/stage-01.wav~stage-10.wav, src/audio/SoundManager.js, src/entities/Enemy.js, src/entities/EnemyArt.js, src/scenes/GameScene.js, src/scenes/PauseScene.js, src/main.js, src/ui/HUD.js, spec.md, CREDITS.md, tasks.md, prompt.txt, work-log.md / 스테이지 전환 시 음원을 분리하고 전투를 씬 단위로 멈추며 기존 충돌 크기에 전장별 아트를 적용함
+
+2026-12-06 13:51:24 / 일시 정지 메뉴 로비 복귀·로비 메뉴 개선·공전 칼날·무기 효과음 / src/scenes/PauseScene.js, src/scenes/TitleScene.js, src/ui/AudioSettings.js, src/audio/SoundManager.js, src/entities/OrbitWeapon.js, src/entities/WeaponManager.js, src/entities/EnemyManager.js, assets/audio/weapons/*.wav, spec.md, design.md, CREDITS.md, tasks.md, prompt.txt, work-log.md / 진행 중인 씬을 보존해 동일 전투를 재개하고 실제 공격과 피해에 맞춰 효과음을 연결함
+
+2026-12-06 14:00:50 / 로비 복귀 멈춤 수정 및 경험치 자력 강화 / src/scenes/PauseScene.js, src/entities/GemManager.js, tasks.md, prompt.txt, work-log.md / Phaser가 일시 정지된 씬의 sleep을 거부하므로 같은 프레임에 resume과 sleep을 순서대로 처리하고 자력 범위와 속도를 소폭 높임

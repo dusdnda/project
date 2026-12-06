@@ -1,5 +1,6 @@
 import { OrbitWeapon } from './OrbitWeapon.js';
 import { SoundManager } from '../audio/SoundManager.js';
+import { showMissileExplosion, showMuzzleFlash } from '../ui/WeaponEffects.js';
 
 export class WeaponManager {
   constructor(scene, player, enemyManager) {
@@ -14,8 +15,11 @@ export class WeaponManager {
     this.gun = { level: 0, timer: 0, interval: 550, baseDamage: 25 };
     this.crossbow = { level: 0, timer: 0, interval: 1100, baseDamage: 40 };
     this.laser = { level: 0, timer: 0, interval: 1700, baseDamage: 38 };
+    this.shotgun = { level: 0, timer: 0, interval: 1000, baseDamage: 14 };
+    this.missile = { level: 0, timer: 0, interval: 1300, baseDamage: 45 };
 
     this.damageMultiplier = 1.0;
+    this.bladeSoundCooldown = 0;
 
     // 투사체 그룹 생성
     this.bullets = scene.physics.add.group();
@@ -23,6 +27,7 @@ export class WeaponManager {
 
     // 레이저 그래픽스
     this.laserGraphics = scene.add.graphics().setDepth(5);
+    this.missileTrails = scene.add.graphics().setDepth(4);
 
     // 충돌 등록
     this.setupCollisions();
@@ -34,9 +39,13 @@ export class WeaponManager {
       this.bullets,
       this.enemyManager.group,
       (bulletSprite, enemySprite) => {
-        if (!bulletSprite.active || !enemySprite.active) return;
+        if (this.scene.isGameOver || !bulletSprite.active || !enemySprite.active) return;
         const damage = Math.round(bulletSprite.damageValue * this.damageMultiplier);
-        this.enemyManager.damageEnemy(enemySprite, damage);
+        if (bulletSprite.isMissile) {
+          this.explodeMissile(bulletSprite, enemySprite, damage);
+        } else {
+          this.enemyManager.damageEnemy(enemySprite, damage);
+        }
         bulletSprite.destroy();
       }
     );
@@ -46,7 +55,7 @@ export class WeaponManager {
       this.bolts,
       this.enemyManager.group,
       (boltSprite, enemySprite) => {
-        if (!boltSprite.active || !enemySprite.active) return;
+        if (this.scene.isGameOver || !boltSprite.active || !enemySprite.active) return;
         if (boltSprite.hitEnemies && boltSprite.hitEnemies.has(enemySprite)) return;
 
         boltSprite.hitEnemies.add(enemySprite);
@@ -67,21 +76,23 @@ export class WeaponManager {
       (orb, enemySprite) => {
         if (!this.scene.isPaused && !this.scene.isGameOver) {
           const damage = Math.round(this.orbitWeapon.damage * this.damageMultiplier);
-          this.enemyManager.damageEnemy(enemySprite, damage);
+          const hit = this.enemyManager.damageEnemy(enemySprite, damage);
+          if (hit && this.bladeSoundCooldown <= 0) {
+            SoundManager.playWeapon(this.scene, 'blade-hit');
+            this.bladeSoundCooldown = 85;
+          }
         }
       }
     );
   }
 
   // 가장 가까운 적 탐색
-  getNearestEnemy(maxRange = 450) {
+  getNearestEnemy(maxRange = 450, px = this.player.x, py = this.player.y) {
     const enemies = this.enemyManager.enemies;
     if (!enemies || enemies.length === 0) return null;
 
     let nearest = null;
     let minDist = maxRange;
-    const px = this.player.x;
-    const py = this.player.y;
 
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
@@ -108,19 +119,74 @@ export class WeaponManager {
     const dist = Math.hypot(dx, dy);
     if (dist === 0) return;
 
-    const bullet = this.scene.add.circle(px, py, 4, 0xf59e0b);
+    const damage = this.gun.baseDamage + (this.gun.level - 1) * 8;
+    const angle = Math.atan2(dy, dx);
+    this.flashAtMuzzle(angle, 0.72);
+    const bullet = this.scene.add.ellipse(px, py, 18, 5, 0xf59e0b)
+      .setStrokeStyle(1, 0x2c3440);
+    this.launchBullet(bullet, angle, damage, 4, 520, 1200);
+    SoundManager.playWeapon(this.scene, 'pistol');
+  }
+
+  flashAtMuzzle(angle, size) {
+    const distance = this.player.radius * 0.86;
+    showMuzzleFlash(this.scene, this.player.x + Math.cos(angle) * distance,
+      this.player.y + Math.sin(angle) * distance, angle, size);
+  }
+
+  launchBullet(bullet, angle, damage, radius, speed, lifetime) {
+    bullet.setRotation(angle).setDepth(5);
     this.scene.physics.add.existing(bullet);
-    bullet.body.setCircle(4);
-    bullet.damageValue = this.gun.baseDamage + (this.gun.level - 1) * 8;
-
-    const speed = 520;
-    bullet.body.setVelocity((dx / dist) * speed, (dy / dist) * speed);
-
     this.bullets.add(bullet);
+    bullet.body.setCircle(radius, bullet.width / 2 - radius, bullet.height / 2 - radius);
+    bullet.body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+    bullet.damageValue = damage;
+    this.scene.time.delayedCall(lifetime, () => {
+      if (bullet.active) bullet.destroy();
+    });
+    return bullet;
+  }
 
-    // 1.2초 후 자동 소멸 (화면 밖 이탈 대비)
-    this.scene.time.delayedCall(1200, () => {
-      if (bullet && bullet.active) bullet.destroy();
+  fireShotgun() {
+    const target = this.getNearestEnemy(225);
+    if (!target) return;
+
+    const angle = Math.atan2(target.y - this.player.y, target.x - this.player.x);
+    const damage = this.shotgun.baseDamage + (this.shotgun.level - 1) * 4;
+    this.flashAtMuzzle(angle, 1.35);
+    for (let pellet = -2; pellet <= 2; pellet += 1) {
+      const streak = this.scene.add.ellipse(this.player.x, this.player.y, 24, 4, 0xf59e0b)
+        .setStrokeStyle(1, 0x2c3440);
+      this.launchBullet(streak, angle + pellet * 0.14, damage, 3, 540, 460);
+    }
+    SoundManager.playWeapon(this.scene, 'shotgun');
+    return true;
+  }
+
+  fireMissile() {
+    const target = this.getNearestEnemy(450);
+    if (!target) return;
+
+    const angle = Math.atan2(target.y - this.player.y, target.x - this.player.x);
+    const damage = this.missile.baseDamage + (this.missile.level - 1) * 12;
+    this.flashAtMuzzle(angle, 0.85);
+    const missile = this.scene.add.polygon(this.player.x, this.player.y, [
+      0, 0, 10, 4, 23, 4, 32, 8, 23, 12, 10, 12, 0, 16, 4, 8
+    ], 0xf59e0b).setStrokeStyle(2, 0x2c3440);
+    this.launchBullet(missile, angle, damage, 7, 360, 2000).isMissile = true;
+    SoundManager.playWeapon(this.scene, 'missile-launch');
+    return true;
+  }
+
+  explodeMissile(missile, impact, damage) {
+    const radius = 55;
+    showMissileExplosion(this.scene, missile.x, missile.y, radius);
+    SoundManager.playWeapon(this.scene, 'missile-impact');
+    this.enemyManager.enemies.forEach(enemy => {
+      if (!enemy.sprite.active) return;
+      if (enemy.sprite === impact || Math.hypot(enemy.x - missile.x, enemy.y - missile.y) <= radius) {
+        this.enemyManager.damageEnemy(enemy.sprite, damage);
+      }
     });
   }
 
@@ -137,17 +203,19 @@ export class WeaponManager {
     const dist = Math.hypot(dx, dy);
     if (dist === 0) return;
 
-    const bolt = this.scene.add.rectangle(px, py, 18, 5, 0x22c55e);
-    bolt.setRotation(angle);
+    const bolt = this.scene.add.polygon(px, py, [
+      0, 0, 8, 3, 20, 3, 20, 0, 28, 5, 20, 10, 20, 7, 8, 7, 0, 10, 3, 5
+    ], 0x38bdf8).setStrokeStyle(2, 0x2c3440).setRotation(angle).setDepth(5);
     this.scene.physics.add.existing(bolt);
+    bolt.body.setSize(18, 5, true);
     bolt.damageValue = this.crossbow.baseDamage + (this.crossbow.level - 1) * 12;
     bolt.pierceLeft = 2 + this.crossbow.level; // 관통 횟수
     bolt.hitEnemies = new Set();
 
+    this.bolts.add(bolt);
     const speed = 580;
     bolt.body.setVelocity((dx / dist) * speed, (dy / dist) * speed);
-
-    this.bolts.add(bolt);
+    SoundManager.playWeapon(this.scene, 'crossbow');
 
     this.scene.time.delayedCall(1200, () => {
       if (bolt && bolt.active) bolt.destroy();
@@ -179,7 +247,7 @@ export class WeaponManager {
 
     // 빔 시각 효과 (Graphics)
     const beamWidth = 6 + (this.laser.level - 1) * 2;
-    this.laserGraphics.clear();
+    this.laserGraphics.clear().setAlpha(1);
 
     // 겉 테두리 광선
     this.laserGraphics.lineStyle(beamWidth + 4, 0x38bdf8, 0.5);
@@ -187,10 +255,13 @@ export class WeaponManager {
     // 중심 코어 광선
     this.laserGraphics.lineStyle(beamWidth, 0xffffff, 0.9);
     this.laserGraphics.lineBetween(px, py, endX, endY);
+    this.laserGraphics.fillStyle(0x38bdf8, 1).fillCircle(px, py, beamWidth + 3);
+    SoundManager.playWeapon(this.scene, 'laser');
 
-    // 120ms 후 서서히 사라짐
-    this.scene.time.delayedCall(120, () => {
-      this.laserGraphics.clear();
+    this.scene.tweens.add({
+      targets: this.laserGraphics,
+      alpha: 0,
+      duration: 180
     });
 
     // 빔 선상에 있는 모든 적 타격 판정
@@ -232,6 +303,12 @@ export class WeaponManager {
         this.laser.level += 1;
         this.laser.interval = Math.max(800, 1700 - (this.laser.level - 1) * 180);
         break;
+      case 'shotgun':
+        this.shotgun.level += 1;
+        break;
+      case 'missile':
+        this.missile.level += 1;
+        break;
       case 'add_orb':
         this.orbitWeapon.addOrb();
         break;
@@ -246,6 +323,7 @@ export class WeaponManager {
 
   update(delta) {
     const dt = delta || 16;
+    this.bladeSoundCooldown = Math.max(0, this.bladeSoundCooldown - dt);
 
     // 1. 궤도 무기 갱신
     if (this.orbitWeapon) {
@@ -278,6 +356,31 @@ export class WeaponManager {
         this.fireLaser();
       }
     }
+
+    for (const weapon of [this.shotgun, this.missile]) {
+      if (weapon.level === 0) continue;
+      weapon.timer = Math.min(weapon.timer + dt, weapon.interval);
+      if (weapon.timer < weapon.interval) continue;
+      const fire = weapon === this.shotgun ? this.fireShotgun : this.fireMissile;
+      if (fire.call(this)) weapon.timer = 0;
+    }
+
+    this.missileTrails.clear();
+    for (const bullet of this.bullets.getChildren()) {
+      if (!bullet.isMissile) continue;
+      const target = this.getNearestEnemy(450, bullet.x, bullet.y);
+      if (target) {
+        const angle = Math.atan2(target.y - bullet.y, target.x - bullet.x);
+        bullet.setRotation(angle);
+        bullet.body.setVelocity(Math.cos(angle) * 360, Math.sin(angle) * 360);
+      }
+      const dx = Math.cos(bullet.rotation);
+      const dy = Math.sin(bullet.rotation);
+      this.missileTrails.lineStyle(7, 0xf59e0b, 0.65).lineBetween(
+        bullet.x - dx * 13, bullet.y - dy * 13,
+        bullet.x - dx * 37, bullet.y - dy * 37
+      );
+    }
   }
 
   // 스테이지 간 보존할 무기 상태 반환
@@ -289,6 +392,8 @@ export class WeaponManager {
       gunLevel: this.gun.level,
       crossbowLevel: this.crossbow.level,
       laserLevel: this.laser.level,
+      shotgunLevel: this.shotgun.level,
+      missileLevel: this.missile.level,
       damageMultiplier: this.damageMultiplier
     };
   }
@@ -317,6 +422,8 @@ export class WeaponManager {
     if (state.damageMultiplier) {
       this.damageMultiplier = state.damageMultiplier;
     }
+    this.shotgun.level = state.shotgunLevel || 0;
+    this.missile.level = state.missileLevel || 0;
   }
 
   // 현재 장착된 무기 요약 텍스트
@@ -325,6 +432,8 @@ export class WeaponManager {
     if (this.gun.level > 0) list.push(`권총 Lv.${this.gun.level}`);
     if (this.crossbow.level > 0) list.push(`석궁 Lv.${this.crossbow.level}`);
     if (this.laser.level > 0) list.push(`레이저 Lv.${this.laser.level}`);
+    if (this.shotgun.level > 0) list.push(`산탄총 Lv.${this.shotgun.level}`);
+    if (this.missile.level > 0) list.push(`유도탄 Lv.${this.missile.level}`);
     return list.join(' · ');
   }
 }

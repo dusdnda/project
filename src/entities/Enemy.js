@@ -1,3 +1,5 @@
+import { getEnemyTexture } from './EnemyArt.js';
+
 export class Enemy {
   constructor(scene, x, y, options = {}) {
     this.scene = scene;
@@ -13,10 +15,12 @@ export class Enemy {
     this.isFinal = options.isFinal || false;
     this.enraged = false;
 
-    // 적 스프라이트(원형)
-    this.sprite = scene.add.circle(x, y, this.radius, this.color);
-    scene.physics.add.existing(this.sprite);
-    this.sprite.body.setCircle(this.radius);
+    const stage = scene.stageNumber || 1;
+    this.textureKey = getEnemyTexture(scene, stage, this.isBoss);
+    this.hitTextureKey = getEnemyTexture(scene, stage, this.isBoss, true);
+    this.sprite = scene.physics.add.sprite(x, y, this.textureKey);
+    this.sprite.setDisplaySize(this.radius * 2, this.radius * 2);
+    this.sprite.body.setCircle(this.sprite.width / 2);
     this.sprite.enemyInstance = this;
 
     // 보스일 경우 체력바 그래픽 생성
@@ -63,10 +67,10 @@ export class Enemy {
     this.hitCooldown = 180; // 0.18초 무적
 
     // 피격 플래시 효과
-    this.sprite.setFillStyle(0xffffff);
+    this.sprite.setTexture(this.hitTextureKey);
     this.scene.time.delayedCall(90, () => {
       if (this.sprite && this.sprite.active) {
-        this.sprite.setFillStyle(this.color);
+        this.sprite.setTexture(this.textureKey);
       }
     });
 

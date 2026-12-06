@@ -7,9 +7,9 @@ export const STAGES = [
     stage: 1,
     name: '도심 대로',
     bossTime: 35,
-    enemyHp: 35,
+    enemyHp: 25,
     enemySpeed: 76,
-    enemyDamage: 10,
+    enemyDamage: 8,
     spawnInterval: 1200,
     bosses: [
       { name: '자이언트 브루트', hp: 450, speed: 52, radius: 26, color: 0xd946ef, damage: 20 }

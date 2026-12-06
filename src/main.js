@@ -1,6 +1,7 @@
 import { TitleScene } from './scenes/TitleScene.js';
 import { GameScene } from './scenes/GameScene.js';
 import { ResultScene } from './scenes/ResultScene.js';
+import { PauseScene } from './scenes/PauseScene.js';
 import { SoundManager } from './audio/SoundManager.js';
 
 const config = {
@@ -20,7 +21,7 @@ const config = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH
   },
-  scene: [TitleScene, GameScene, ResultScene]
+  scene: [TitleScene, GameScene, ResultScene, PauseScene]
 };
 
 let game = null;
@@ -33,6 +34,9 @@ export function startGame() {
 
 export function pauseGame() {
   if (game) {
+    if (game.scene.isActive('PauseScene')) {
+      game.scene.pause('PauseScene');
+    }
     if (game.scene.isActive('GameScene')) {
       game.scene.pause('GameScene');
     }
@@ -42,6 +46,11 @@ export function pauseGame() {
 
 export function resumeGame() {
   if (game) {
+    if (game.scene.isPaused('PauseScene')) {
+      game.scene.resume('PauseScene');
+      return;
+    }
+    if (game.scene.isActive('PauseScene')) return;
     if (game.scene.isPaused('GameScene')) {
       game.scene.resume('GameScene');
     }

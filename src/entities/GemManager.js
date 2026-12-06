@@ -1,5 +1,7 @@
 import { SoundManager } from '../audio/SoundManager.js';
 
+const MAGNET_RADIUS = 96;
+
 export class GemManager {
   constructor(scene, player, onGemCollected) {
     this.scene = scene;
@@ -13,10 +15,10 @@ export class GemManager {
     const gem = this.scene.add.circle(x, y, 6, 0x10b981); // 초록색 보석
     this.scene.physics.add.existing(gem);
     gem.body.setCircle(6);
-    gem.body.setImmovable(true);
     gem.expValue = expValue;
 
     this.group.add(gem);
+    gem.body.setImmovable(true);
   }
 
   collectGem(gemSprite) {
@@ -49,6 +51,16 @@ export class GemManager {
   }
 
   update() {
-    // 향후 자석 스킬 또는 범위 습득 로직 확장 가능
+    for (const gem of this.group.getChildren()) {
+      if (!gem.active || gem.isCollected || !gem.body.enable) continue;
+      const dx = this.player.x - gem.x;
+      const dy = this.player.y - gem.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance === 0 || (!gem.isAttracted && distance > MAGNET_RADIUS)) continue;
+
+      gem.isAttracted = true;
+      const speed = Math.min(this.player.speed + 110, distance * 18);
+      gem.body.setVelocity(dx / distance * speed, dy / distance * speed);
+    }
   }
 }

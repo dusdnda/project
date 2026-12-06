@@ -30,7 +30,7 @@ export class HUD {
     }).setOrigin(0.5).setDepth(10);
 
     // 4. 처치 수 표시 (우측 상단, 사운드 버튼 옆)
-    this.killText = scene.add.text(width - 50, 34, '처치: 0', {
+    this.killText = scene.add.text(width - 96, 34, '처치: 0', {
       fontFamily: 'sans-serif',
       fontSize: '13px',
       color: '#9ca3af'
