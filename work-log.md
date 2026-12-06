@@ -75,3 +75,5 @@
 2026-12-06 16:14:04 / 경험치 보석 자력 반경 50% 확대 / src/entities/GemManager.js, spec.md, tasks.md, prompt.txt, work-log.md / 반경만 96px에서 144px로 올리고 경계와 기존 이동 속도를 검증함
 
 2026-12-06 16:29:44 / 생명력 흡수, 최대 HP, 적 등장과 무기 성능 조정 / src/entities/Player.js, src/entities/EnemyManager.js, src/entities/WeaponManager.js, src/scenes/GameScene.js, src/ui/HUD.js, spec.md, tasks.md, prompt.txt, work-log.md / 공통 처치 처리에 회복을 적용하고 일반 적 빈도와 피해·투사체 속도 배율을 로컬 Edge에서 검증함
+
+2026-12-06 16:40:57 / 3레벨마다 강화 선택을 묶어 제공 / src/scenes/GameScene.js, src/ui/LevelUpPopup.js, spec.md, tasks.md, prompt.txt, work-log.md / 기존 선택 큐에 해당하는 세 레벨을 한 번씩 추가하고 로컬 Edge에서 Lv.4·7과 스테이지 이동을 검증함

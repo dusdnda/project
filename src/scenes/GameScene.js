@@ -177,8 +177,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   onPlayerLevelUp(newLevel) {
-    this.pendingSkillLevels.push(newLevel);
-    if (newLevel === 3) this.pendingSkillLevels.push(newLevel);
+    if (newLevel >= 4 && (newLevel - 4) % 3 === 0) {
+      this.pendingSkillLevels.push(newLevel - 2, newLevel - 1, newLevel);
+    }
   }
 
   startLevelUpSelection() {

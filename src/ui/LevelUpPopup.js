@@ -36,11 +36,8 @@ export class LevelUpPopup {
     }).setOrigin(0.5);
     this.container.add(title);
 
-    const subText = isWeaponTier
-      ? '✨ 강력한 신규 무기를 추가 장착하거나 강화하세요!'
-      : (remainingChoices > 1 
-          ? `강화할 능력을 선택하세요 (남은 선택: ${remainingChoices}회)` 
-          : '강화할 능력을 선택하세요');
+    const prompt = isWeaponTier ? '무기를 장착하거나 강화하세요' : '강화할 능력을 선택하세요';
+    const subText = `${prompt} · 남은 선택 ${remainingChoices}회`;
 
     const sub = this.scene.add.text(width / 2, height * 0.25, subText, {
       fontFamily: 'sans-serif',
