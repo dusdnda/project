@@ -333,13 +333,13 @@ export class WeaponManager {
         this.missile.level += 1;
         break;
       case 'add_orb':
-        this.orbitWeapon.addOrb();
+        this.orbitWeapon.addOrb(2);
         break;
       case 'speed_up':
-        this.orbitWeapon.increaseSpeed(0.25);
+        this.orbitWeapon.increaseSpeed(0.30);
         break;
       case 'damage_boost':
-        this.damageMultiplier += 0.15;
+        this.damageMultiplier += 0.30;
         break;
       case ORBIT_EVOLUTION.id:
         if (ORBIT_EVOLUTION.canEvolve(this.getState())) {
@@ -384,7 +384,8 @@ export class WeaponManager {
 
     // 4. 레이저 발사 갱신
     if (this.laser.level > 0) {
-      this.laser.timer += dt * LASER_RATE_MULTIPLIER;
+      const laserRate = this.player.level > 20 ? LASER_RATE_MULTIPLIER * 2 : LASER_RATE_MULTIPLIER;
+      this.laser.timer += dt * laserRate;
       if (this.laser.timer >= this.laser.interval) {
         this.laser.timer = 0;
         this.fireLaser();

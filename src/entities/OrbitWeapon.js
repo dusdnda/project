@@ -64,8 +64,8 @@ export class OrbitWeapon {
     this.update(0);
   }
 
-  addOrb() {
-    this.count += 1;
+  addOrb(amount = 1) {
+    this.count += amount;
     this.createOrbs();
   }
 

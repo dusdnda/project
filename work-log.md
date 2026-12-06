@@ -79,3 +79,5 @@
 2026-12-06 16:40:57 / 3레벨마다 강화 선택을 묶어 제공 / src/scenes/GameScene.js, src/ui/LevelUpPopup.js, spec.md, tasks.md, prompt.txt, work-log.md / 기존 선택 큐에 해당하는 세 레벨을 한 번씩 추가하고 로컬 Edge에서 Lv.4·7과 스테이지 이동을 검증함
 
 2026-12-06 16:50:19 / 적 등장 빈도 2배 및 묶음 강화 Lv.13 제한 / src/entities/EnemyManager.js, src/scenes/GameScene.js, spec.md, tasks.md, prompt.txt, work-log.md / 기존 웨이브 구성 위에 등장 배율을 적용하고 Lv.13 전후 강화 선택을 로컬 Edge에서 검증함
+
+2026-12-06 17:06:47 / 강화 카드 수치 및 Lv.21 레이저 쿨타임 조정 / src/entities/OrbitWeapon.js, src/entities/WeaponManager.js, src/ui/LevelUpPopup.js, spec.md, tasks.md, prompt.txt, work-log.md / 카드 선택 수치와 표시를 함께 반영하고 플레이어 레벨 기준의 레이저 발사 간격을 로컬 Edge에서 검증함

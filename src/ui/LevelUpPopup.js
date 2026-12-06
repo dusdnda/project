@@ -86,15 +86,15 @@ export class LevelUpPopup {
         {
           id: 'add_orb',
           name: '🪐 궤도 위성 무기 증설',
-          desc: '플레이어 몸 주위를 회전하는 방어 공격 위성 +1기 추가'
+          desc: '몸 주위를 도는 칼날 2개 추가'
         }
       ];
     } else {
       // 일반 레벨: 유틸리티 및 패시브
       skillPool = [
-        { id: 'add_orb', name: '🪐 위성 무기 추가', desc: '몸 주위를 회전하는 무기 +1개 추가' },
-        { id: 'speed_up', name: '⚡ 위성 회전 속도 증가', desc: '무기 공전 속도 25% 증가' },
-        { id: 'damage_boost', name: '💥 전 무기 화력 강화', desc: '전 무기 피해 배율에 +15%p' },
+        { id: 'add_orb', name: '🪐 위성 무기 추가', desc: '몸 주위를 도는 칼날 2개 추가' },
+        { id: 'speed_up', name: '⚡ 위성 회전 속도 증가', desc: '무기 공전 속도 30% 증가' },
+        { id: 'damage_boost', name: '💥 전 무기 화력 강화', desc: '전 무기 피해 배율에 +30%p' },
         { id: 'player_speed', name: '👟 이동 속도 증가', desc: '플레이어 이동 속도 20% 증가' },
         { id: 'heal', name: '💖 체력 회복', desc: '체력 +40 즉시 회복' }
       ];
