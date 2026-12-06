@@ -63,3 +63,5 @@
 2026-12-06 14:43:43 / 출시 전 개선 제안 1~5번 구현 / index.html, src/boot.js, src/main.js, src/scenes/TitleScene.js, src/scenes/GameScene.js, src/scenes/ResultScene.js, src/config/WeaponEvolutions.js, src/entities/OrbitWeapon.js, src/entities/WeaponManager.js, src/entities/Enemy.js, src/entities/EnemyManager.js, src/ui/BossWarning.js, src/ui/LevelUpPopup.js, spec.md, tasks.md, prompt.txt, work-log.md / 실제 로딩 진행과 브라우저 시작을 분리하고 첫 전투·강화·보스 정보와 기존 무기 진화를 구현한 뒤 로컬 브라우저에서 검증함
 
 2026-12-06 14:49:23 / 조합 진화 안내 문장 개선 및 화면에 온전히 들어온 적만 자동 공격 / src/config/WeaponEvolutions.js, src/ui/LevelUpPopup.js, src/entities/EnemyManager.js, src/entities/WeaponManager.js, spec.md, tasks.md, prompt.txt, work-log.md / 조준과 피해가 전장 경계 판정을 공유하도록 바꾸고 로컬 Edge에서 경계와 진화 타격을 검증함
+
+2026-12-06 15:01:13 / 10개 전장 배경 제작 및 패배 후 무기 상태를 유지하는 재도전 / assets/images/stages/stage-01.jpg~stage-10.jpg, src/scenes/GameScene.js, src/scenes/ResultScene.js, CREDITS.md, spec.md, tasks.md, prompt.txt, work-log.md / 전장별 이미지는 입장 시 로드하고 재도전에는 패배 시점의 상태를 기존 복원 흐름에 전달해 로컬 Edge에서 확인함

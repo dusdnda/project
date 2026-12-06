@@ -16,6 +16,8 @@ export class GameScene extends Phaser.Scene {
 
   init(data) {
     this.stageNumber = data.stage || 1;
+    this.stageConfig = getStageConfig(this.stageNumber);
+    this.stageBackground = `stage-${String(this.stageConfig.stage).padStart(2, '0')}`;
     this.savedPlayerState = data.playerState || null;
     this.totalKills = data.totalKills || 0;
   }
@@ -24,8 +26,8 @@ export class GameScene extends Phaser.Scene {
     if (!this.textures.exists('player')) {
       this.load.image('player', 'assets/images/player.png');
     }
-    if (!this.textures.exists('background')) {
-      this.load.image('background', 'assets/images/background.png');
+    if (!this.textures.exists(this.stageBackground)) {
+      this.load.image(this.stageBackground, `assets/images/stages/${this.stageBackground}.jpg`);
     }
     SoundManager.preload(this);
     this.stageBGMKey = SoundManager.preloadStageBGM(this, this.stageNumber);
@@ -39,7 +41,6 @@ export class GameScene extends Phaser.Scene {
     this.pendingSkillPoints = 0;
 
     const { width, height } = this.scale;
-    this.stageConfig = getStageConfig(this.stageNumber);
 
     // 0. 사운드 시스템 및 BGM 초기화, 소리 토글 버튼
     if (this.sound.locked) SoundManager.initUserInteraction(this, this.stageBGMKey);
@@ -50,8 +51,9 @@ export class GameScene extends Phaser.Scene {
     }).setDepth(15);
 
     // 1. 전장 배경 이미지
-    if (this.textures.exists('background') && this.textures.get('background').key !== '__MISSING') {
-      this.add.image(width / 2, height / 2, 'background')
+    const background = this.textures.exists(this.stageBackground) ? this.stageBackground : 'background';
+    if (this.textures.exists(background)) {
+      this.add.image(width / 2, height / 2, background)
         .setDisplaySize(width, height)
         .setDepth(-10);
     }
@@ -236,7 +238,7 @@ export class GameScene extends Phaser.Scene {
         stageName: this.stageConfig.name,
         survivalTime: finalTime,
         kills: finalKills,
-        totalKills: this.killCount,
+        totalKills: this.totalKills,
         playerState: this.getPlayerState(false)
       });
     });

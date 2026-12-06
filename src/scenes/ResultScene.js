@@ -13,6 +13,7 @@ export class ResultScene extends Phaser.Scene {
     this.isFinalStage = data.isFinalStage || false;
     this.survivalTime = data.survivalTime || '00:00';
     this.kills = data.kills !== undefined ? data.kills : 0;
+    this.totalKills = data.totalKills || 0;
     this.playerState = data.playerState || null;
   }
 
@@ -115,7 +116,8 @@ export class ResultScene extends Phaser.Scene {
     } else {
       // 패배 시: 현재 스테이지 재도전 vs 처음부터 vs 로비
       createButton(this, width / 2, height * 0.56, `현재 스테이지(${this.stage}) 재도전`, () => {
-        this.scene.start('GameScene', { stage: this.stage });
+        const playerState = this.playerState && { ...this.playerState, hp: this.playerState.maxHp };
+        this.scene.start('GameScene', { stage: this.stage, playerState, totalKills: this.totalKills });
       }, { width: 250, height: 48, type: 'primary' });
 
       createButton(this, width / 2, height * 0.64, '1스테이지부터 다시하기', () => {
