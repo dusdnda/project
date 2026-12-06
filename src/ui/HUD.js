@@ -41,7 +41,7 @@ export class HUD {
     const hpBarHeight = 12;
     this.hpBg = scene.add.rectangle(width / 2, 54, hpBarWidth, hpBarHeight, 0x374151).setDepth(10);
     this.hpBar = scene.add.rectangle(width / 2 - hpBarWidth / 2, 54, hpBarWidth, hpBarHeight, 0x22c55e).setOrigin(0, 0.5).setDepth(10);
-    this.hpText = scene.add.text(width / 2, 54, 'HP 100/100', {
+    this.hpText = scene.add.text(width / 2, 54, '', {
       fontFamily: 'sans-serif',
       fontSize: '10px',
       color: '#ffffff',

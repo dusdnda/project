@@ -3,6 +3,8 @@ import { SoundManager } from '../audio/SoundManager.js';
 import { getBossSpawnPosition, showBossWarning } from '../ui/BossWarning.js';
 import { showDamageImpact } from '../ui/WeaponEffects.js';
 
+const ENEMY_SPAWN_RATE = 1.5;
+
 export class EnemyManager {
   constructor(scene, player, stageConfig, onEnemyKilled, onStageClear) {
     this.scene = scene;
@@ -198,9 +200,9 @@ export class EnemyManager {
       this.spawnInterval = Math.max(500, (this.stageConfig.spawnInterval || 1200) * 0.7);
     }
 
-    this.spawnTimer += (delta || 16);
+    this.spawnTimer += (delta || 16) * ENEMY_SPAWN_RATE;
     if (this.spawnTimer >= this.spawnInterval) {
-      this.spawnTimer = 0;
+      this.spawnTimer -= this.spawnInterval;
       this.spawnEnemy();
     }
 

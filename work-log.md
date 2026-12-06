@@ -71,3 +71,7 @@
 2026-12-06 15:52:28 / 레벨업 필요 경험치 완화, 무기 피해 상향과 타격 피드백 추가 / src/scenes/GameScene.js, src/entities/WeaponManager.js, src/entities/Enemy.js, src/entities/EnemyManager.js, src/ui/WeaponEffects.js, spec.md, tasks.md, prompt.txt, work-log.md / 공통 무기 피해 배율과 실제 체력 감소 지점에 효과를 연결하고 여러 레벨에 걸친 강화 순서를 로컬 Edge에서 검증함
 
 2026-12-06 16:11:38 / 전 스테이지 경험치 완화와 피해·공격 속도 상향 / src/scenes/GameScene.js, src/entities/WeaponManager.js, src/entities/OrbitWeapon.js, src/ui/LevelUpPopup.js, spec.md, tasks.md, prompt.txt, work-log.md / 공통 배율을 적용해 기존 무기 강화와 이어받기 상태를 유지하며 로컬 Edge에서 수치를 검증함
+
+2026-12-06 16:14:04 / 경험치 보석 자력 반경 50% 확대 / src/entities/GemManager.js, spec.md, tasks.md, prompt.txt, work-log.md / 반경만 96px에서 144px로 올리고 경계와 기존 이동 속도를 검증함
+
+2026-12-06 16:29:44 / 생명력 흡수, 최대 HP, 적 등장과 무기 성능 조정 / src/entities/Player.js, src/entities/EnemyManager.js, src/entities/WeaponManager.js, src/scenes/GameScene.js, src/ui/HUD.js, spec.md, tasks.md, prompt.txt, work-log.md / 공통 처치 처리에 회복을 적용하고 일반 적 빈도와 피해·투사체 속도 배율을 로컬 Edge에서 검증함

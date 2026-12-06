@@ -1,6 +1,6 @@
 import { SoundManager } from '../audio/SoundManager.js';
 
-const MAGNET_RADIUS = 96;
+const MAGNET_RADIUS = 144;
 
 export class GemManager {
   constructor(scene, player, onGemCollected) {

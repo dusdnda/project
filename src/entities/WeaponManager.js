@@ -3,9 +3,11 @@ import { SoundManager } from '../audio/SoundManager.js';
 import { showMissileExplosion, showMuzzleFlash } from '../ui/WeaponEffects.js';
 import { ORBIT_EVOLUTION, CROSSBOW_EVOLUTION } from '../config/WeaponEvolutions.js';
 
-const WEAPON_DAMAGE_BOOST = 1.44;
+const WEAPON_DAMAGE_BOOST = 2.16;
 const FIRE_RATE_MULTIPLIER = 1.5;
 const LASER_RATE_MULTIPLIER = 2;
+const PROJECTILE_SPEED_MULTIPLIER = 1.5;
+const MISSILE_BASE_SPEED = 360;
 
 export class WeaponManager {
   constructor(scene, player, enemyManager) {
@@ -156,9 +158,10 @@ export class WeaponManager {
     this.scene.physics.add.existing(bullet);
     this.bullets.add(bullet);
     bullet.body.setCircle(radius, bullet.width / 2 - radius, bullet.height / 2 - radius);
-    bullet.body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+    const boostedSpeed = speed * PROJECTILE_SPEED_MULTIPLIER;
+    bullet.body.setVelocity(Math.cos(angle) * boostedSpeed, Math.sin(angle) * boostedSpeed);
     bullet.damageValue = damage;
-    this.scene.time.delayedCall(lifetime, () => {
+    this.scene.time.delayedCall(lifetime / PROJECTILE_SPEED_MULTIPLIER, () => {
       if (bullet.active) bullet.destroy();
     });
     return bullet;
@@ -190,7 +193,7 @@ export class WeaponManager {
     const missile = this.scene.add.polygon(this.player.x, this.player.y, [
       0, 0, 10, 4, 23, 4, 32, 8, 23, 12, 10, 12, 0, 16, 4, 8
     ], 0xf59e0b).setStrokeStyle(2, 0x2c3440);
-    this.launchBullet(missile, angle, damage, 7, 360, 2000).isMissile = true;
+    this.launchBullet(missile, angle, damage, 7, MISSILE_BASE_SPEED, 2000).isMissile = true;
     SoundManager.playWeapon(this.scene, 'missile-launch');
     return true;
   }
@@ -231,11 +234,11 @@ export class WeaponManager {
     bolt.canSplit = this.crossbowEvolved;
 
     this.bolts.add(bolt);
-    const speed = 580;
+    const speed = 580 * PROJECTILE_SPEED_MULTIPLIER;
     bolt.body.setVelocity((dx / dist) * speed, (dy / dist) * speed);
     SoundManager.playWeapon(this.scene, 'crossbow');
 
-    this.scene.time.delayedCall(1200, () => {
+    this.scene.time.delayedCall(1200 / PROJECTILE_SPEED_MULTIPLIER, () => {
       if (bolt && bolt.active) bolt.destroy();
     });
   }
@@ -403,7 +406,8 @@ export class WeaponManager {
       if (target) {
         const angle = Math.atan2(target.y - bullet.y, target.x - bullet.x);
         bullet.setRotation(angle);
-        bullet.body.setVelocity(Math.cos(angle) * 360, Math.sin(angle) * 360);
+        const speed = MISSILE_BASE_SPEED * PROJECTILE_SPEED_MULTIPLIER;
+        bullet.body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
       }
       const dx = Math.cos(bullet.rotation);
       const dy = Math.sin(bullet.rotation);

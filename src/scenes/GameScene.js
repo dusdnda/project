@@ -79,6 +79,7 @@ export class GameScene extends Phaser.Scene {
       this.stageConfig,
       (x, y, isBoss) => {
         this.killCount += 1;
+        this.player.heal(2);
         this.gemManager.spawnGem(x, y, isBoss ? 50 : 10);
       },
       () => this.handleStageClear()
@@ -100,6 +101,8 @@ export class GameScene extends Phaser.Scene {
         this.weaponManager.loadState(this.savedPlayerState.weapons);
       }
     }
+
+    this.hud.update(this.player, this.elapsedTime, this.killCount);
 
     // 7. 레벨업 팝업 생성
     this.levelUpPopup = new LevelUpPopup(this, (skillId) => this.applySkill(skillId));

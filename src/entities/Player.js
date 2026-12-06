@@ -9,8 +9,8 @@ export class Player {
     this.radius = 27;
 
     // 체력 및 레벨 관련
-    this.maxHp = 100;
-    this.hp = 100;
+    this.maxHp = 200;
+    this.hp = this.maxHp;
     this.level = 1;
     this.exp = 0;
     this.baseNextLevelExp = 20;
@@ -103,7 +103,7 @@ export class Player {
       this.baseNextLevelExp = Math.floor(this.baseNextLevelExp * 1.5);
       SoundManager.playLevelUp(this.scene);
 
-      // 레벨업 시 체력 25% 회복
+      // 레벨업 시 체력 25 회복
       this.hp = Math.min(this.maxHp, this.hp + 25);
 
       if (onLevelUp) {
