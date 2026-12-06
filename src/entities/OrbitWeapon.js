@@ -2,6 +2,7 @@ import { BASE_ORBIT_SPEED } from '../config/WeaponEvolutions.js';
 
 const BLADE_TEXTURE = 'orbit-blade';
 const BLADE_SIZE = 28;
+const ORBIT_SPEED_MULTIPLIER = 1.5;
 
 function prepareBladeTexture(scene) {
   if (scene.textures.exists(BLADE_TEXTURE)) return;
@@ -80,7 +81,7 @@ export class OrbitWeapon {
     if (!this.player || !this.player.sprite || !this.player.sprite.active) return;
 
     const dt = (delta ?? 16) / 1000;
-    this.currentAngle += this.rotationSpeed * dt;
+    this.currentAngle += this.rotationSpeed * ORBIT_SPEED_MULTIPLIER * dt;
 
     const px = this.player.x;
     const py = this.player.y;

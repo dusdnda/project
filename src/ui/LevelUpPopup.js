@@ -64,7 +64,7 @@ export class LevelUpPopup {
         {
           id: 'gun',
           name: gunLvl === 0 ? '🔫 신규 무기: 권총/오토라이플' : `🔫 권총 강화 (Lv.${gunLvl + 1})`,
-          desc: gunLvl === 0 ? '가장 가까운 적 자동 단일 조준 사격 (0.55초)' : '탄환 기본 피해 +8'
+          desc: gunLvl === 0 ? '가장 가까운 적을 약 0.37초마다 자동 사격' : '탄환 기본 피해 +8'
         },
         {
           id: 'crossbow',

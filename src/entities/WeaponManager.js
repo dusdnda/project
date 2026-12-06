@@ -3,7 +3,9 @@ import { SoundManager } from '../audio/SoundManager.js';
 import { showMissileExplosion, showMuzzleFlash } from '../ui/WeaponEffects.js';
 import { ORBIT_EVOLUTION, CROSSBOW_EVOLUTION } from '../config/WeaponEvolutions.js';
 
-const WEAPON_DAMAGE_BOOST = 1.2;
+const WEAPON_DAMAGE_BOOST = 1.44;
+const FIRE_RATE_MULTIPLIER = 1.5;
+const LASER_RATE_MULTIPLIER = 2;
 
 export class WeaponManager {
   constructor(scene, player, enemyManager) {
@@ -351,6 +353,7 @@ export class WeaponManager {
 
   update(delta) {
     const dt = delta || 16;
+    const firingTime = dt * FIRE_RATE_MULTIPLIER;
     this.bladeSoundCooldown = Math.max(0, this.bladeSoundCooldown - dt);
 
     // 1. 궤도 무기 갱신
@@ -360,7 +363,7 @@ export class WeaponManager {
 
     // 2. 총 발사 갱신
     if (this.gun.level > 0) {
-      this.gun.timer += dt;
+      this.gun.timer += firingTime;
       if (this.gun.timer >= this.gun.interval) {
         this.gun.timer = 0;
         this.fireGun();
@@ -369,7 +372,7 @@ export class WeaponManager {
 
     // 3. 석궁 발사 갱신
     if (this.crossbow.level > 0) {
-      this.crossbow.timer += dt;
+      this.crossbow.timer += firingTime;
       if (this.crossbow.timer >= this.crossbow.interval) {
         this.crossbow.timer = 0;
         this.fireCrossbow();
@@ -378,7 +381,7 @@ export class WeaponManager {
 
     // 4. 레이저 발사 갱신
     if (this.laser.level > 0) {
-      this.laser.timer += dt;
+      this.laser.timer += dt * LASER_RATE_MULTIPLIER;
       if (this.laser.timer >= this.laser.interval) {
         this.laser.timer = 0;
         this.fireLaser();
@@ -387,7 +390,7 @@ export class WeaponManager {
 
     for (const weapon of [this.shotgun, this.missile]) {
       if (weapon.level === 0) continue;
-      weapon.timer = Math.min(weapon.timer + dt, weapon.interval);
+      weapon.timer = Math.min(weapon.timer + firingTime, weapon.interval);
       if (weapon.timer < weapon.interval) continue;
       const fire = weapon === this.shotgun ? this.fireShotgun : this.fireMissile;
       if (fire.call(this)) weapon.timer = 0;

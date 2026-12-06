@@ -62,7 +62,7 @@ export class GameScene extends Phaser.Scene {
     this.hud = new HUD(this, this.stageNumber, this.stageConfig.name);
 
     // 3. 플레이어 생성
-    const expRate = this.stageConfig.stage >= 3 ? 0.325 : 0.5;
+    const expRate = this.stageConfig.stage >= 3 ? 0.1625 : 0.25;
     this.player = new Player(this, width / 2, height / 2, () => this.handleGameOver(), expRate);
 
     // 4. 경험치 보석 관리자

@@ -69,3 +69,5 @@
 2026-12-06 15:39:53 / 3스테이지부터 레벨업 경험치 기준을 65%로 조정 / src/entities/Player.js, src/scenes/GameScene.js, spec.md, tasks.md, prompt.txt, work-log.md / 기존 레벨별 증가 곡선을 기준으로 삼아 스테이지 이동과 재도전 때 보정이 누적되지 않도록 구현하고 로컬 Edge에서 확인함
 
 2026-12-06 15:52:28 / 레벨업 필요 경험치 완화, 무기 피해 상향과 타격 피드백 추가 / src/scenes/GameScene.js, src/entities/WeaponManager.js, src/entities/Enemy.js, src/entities/EnemyManager.js, src/ui/WeaponEffects.js, spec.md, tasks.md, prompt.txt, work-log.md / 공통 무기 피해 배율과 실제 체력 감소 지점에 효과를 연결하고 여러 레벨에 걸친 강화 순서를 로컬 Edge에서 검증함
+
+2026-12-06 16:11:38 / 전 스테이지 경험치 완화와 피해·공격 속도 상향 / src/scenes/GameScene.js, src/entities/WeaponManager.js, src/entities/OrbitWeapon.js, src/ui/LevelUpPopup.js, spec.md, tasks.md, prompt.txt, work-log.md / 공통 배율을 적용해 기존 무기 강화와 이어받기 상태를 유지하며 로컬 Edge에서 수치를 검증함
